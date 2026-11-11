@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ANOS, SEED } from "../lib/data";
-import { DEFAULT, KEY, getState, mutate, setPlan, useAppState } from "../lib/store";
+import { DEFAULT, KEY, getAuthUser, getState, getUserPlan, mutate, useAppState } from "../lib/store";
 import { copyText, openModal, toast } from "../lib/ui";
 import { useInds } from "../lib/useInds";
 import { Page, PageHeader } from "../components/PageHeader";
@@ -49,8 +49,8 @@ export function Dados() {
       return;
     }
     const keepLeads = getState().leads;
-    mutate(() => ({ ...DEFAULT(), leads: keepLeads }));
-    setPlan("free");
+    const keepUser = getAuthUser();
+    mutate(() => ({ ...DEFAULT(), leads: keepLeads, authUser: keepUser }));
     setConfirm(false);
     setVer((x) => x + 1);
     toast("Dados de exemplo restaurados");
@@ -61,7 +61,7 @@ export function Dados() {
     openModal("Dados em JSON", <JsonBody text={j} />);
   };
 
-  const estado: [string, string | number][] = [["Acesso simulado", st.plano === "pro" ? "PRO" : "Free"], ["Indicadores no meu painel", st.fav.length], ["Alertas", st.alertas.length], ["Visitas", st.visitas], ["Última página", st.ultimaPagina]];
+  const estado: [string, string | number][] = [["Plano da conta", getUserPlan()], ["Indicadores no meu painel", st.fav.length], ["Alertas", st.alertas.length], ["Visitas", st.visitas], ["Última página", st.ultimaPagina]];
 
   return (
     <Page id="dados" group="Sistema" title="Dados locais">

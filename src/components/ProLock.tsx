@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
 import { Lock } from "../lib/icons";
-import { isPro, setPlan, useAppState } from "../lib/store";
-import { toast } from "../lib/ui";
-
-export function activatePro() {
-  const was = isPro();
-  setPlan("pro");
-  toast(was ? "A demonstração PRO já está ativa" : "Demonstração PRO ativada");
-}
+import { isPro, useAppState } from "../lib/store";
 
 /* área bloqueada no acesso gratuito */
 export function ProLock({ children }: { children: ReactNode }) {
-  const pro = useAppState().plano === "pro";
+  useAppState();
+  const pro = isPro();
   return (
     <div className="lock">
       {children}
@@ -20,8 +14,7 @@ export function ProLock({ children }: { children: ReactNode }) {
           <div>
             <span className="lock__icon"><Lock /></span>
             <h3 className="h3">Disponível na Plataforma PRO</h3>
-            <p className="body">Este protótipo simula o acesso. Ative a demonstração para navegar pelo painel completo.</p>
-            <button className="btn btn--gold" type="button" onClick={activatePro}>Ativar demonstração PRO</button>
+            <p className="body">O acesso a este conteúdo depende do plano associado à sua conta.</p>
           </div>
         </div>
       )}

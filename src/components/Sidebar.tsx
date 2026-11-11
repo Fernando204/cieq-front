@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { setPlan, useAppState } from "../lib/store";
-import { toast } from "../lib/ui";
+import { getUserPlan, useAppState } from "../lib/store";
 import { delta } from "../lib/format";
 import { applySeries } from "../lib/store";
 
@@ -37,17 +36,12 @@ const GROUPS: { title?: string; tag?: ReactNode; items: Item[] }[] = [
 
 export function Sidebar({ page }: { page: string }) {
   const st = useAppState();
-  const pro = st.plano === "pro";
+  const plan = getUserPlan();
+  const pro = plan === "PRO";
   const hits = st.alertas.filter((a) => {
     const i = applySeries(st.series).find((x) => x.id === a.id);
     return i && Math.abs(delta(i.serie)) >= a.lim;
   }).length;
-
-  const togglePlan = () => {
-    const next = pro ? "free" : "pro";
-    setPlan(next);
-    toast(next === "pro" ? "Você está vendo a Plataforma PRO" : "Você voltou ao acesso gratuito");
-  };
 
   return (
     <aside className="side" aria-label="Navegação principal">
@@ -70,8 +64,7 @@ export function Sidebar({ page }: { page: string }) {
         ))}
       </nav>
       <div className={`side__plan${pro ? " is-pro" : ""}`}>
-        <div><span>Acesso</span><b>{pro ? "PRO" : "FREE"}</b></div>
-        <button type="button" onClick={togglePlan}>{pro ? "Voltar ao Free" : "Ver como PRO"}</button>
+        <div><span>Seu plano</span><b>{plan}</b></div>
       </div>
     </aside>
   );

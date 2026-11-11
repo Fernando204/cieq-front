@@ -4,9 +4,8 @@ import { C } from "../lib/chart";
 import { useChart } from "../lib/chart";
 import { delta, last, nf, pct } from "../lib/format";
 import { Arrow, Close, Lock, Star } from "../lib/icons";
-import { applySeries, mutate, setUi, useAppState } from "../lib/store";
+import { applySeries, isPro, mutate, setUi, useAppState } from "../lib/store";
 import { closeDrawer, toast, useDrawer } from "../lib/ui";
-import { activatePro } from "./ProLock";
 import { cv } from "./Kpi";
 
 void C;
@@ -15,7 +14,7 @@ function DrawerBody({ id }: { id: string }) {
   const st = useAppState();
   const ind = applySeries(st.series).find((i) => i.id === id);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const pro = st.plano === "pro";
+  const pro = isPro();
   const lf = pro ? 0 : ANOS.indexOf(FREE[0]);
 
   useChart(canvas, () => ind && {
@@ -88,7 +87,7 @@ function DrawerBody({ id }: { id: string }) {
         <button className={`btn ${fav ? "btn--gold" : "btn--ghost"}`} type="button" onClick={toggleFav}><Star /><span>{fav ? "No meu painel" : "Fixar no meu painel"}</span></button>
         {pro
           ? <a className="btn btn--primary" href="#pro-painel" onClick={() => { setUi({ proInd: ind.id }); closeDrawer(); }}><span>Comparar estados</span><Arrow /></a>
-          : <button className="btn btn--gold" type="button" onClick={activatePro}><span>Ver série completa no PRO</span></button>}
+          : <span className="drawer__plan-note">Série completa disponível no plano PRO</span>}
       </div>
     </>
   );
