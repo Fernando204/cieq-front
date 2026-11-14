@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { getUserPlan, useAppState } from "../lib/store";
+import { getUserPlan, isAdmin, useAppState } from "../lib/store";
 import { delta } from "../lib/format";
 import { applySeries } from "../lib/store";
 
@@ -62,6 +62,14 @@ export function Sidebar({ page }: { page: string }) {
             ))}
           </Fragment>
         ))}
+        {isAdmin() && (
+          <>
+            <p className="side__group">Administração</p>
+            <a href="#admin" aria-current={page === "admin" ? "page" : undefined}>
+              <Ic><path d="M10 3l6 2v5c0 4-2.6 6.4-6 7-3.4-.6-6-3-6-7V5z" /></Ic>Painel administrativo
+            </a>
+          </>
+        )}
       </nav>
       <div className={`side__plan${pro ? " is-pro" : ""}`}>
         <div><span>Seu plano</span><b>{plan}</b></div>

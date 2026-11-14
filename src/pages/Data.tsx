@@ -6,6 +6,7 @@ import { useInds } from "../lib/useInds";
 import { Kpi } from "../components/Kpi";
 import { Page, PageHeader } from "../components/PageHeader";
 import { Spark } from "../components/Spark";
+import { HorsesSource } from "../components/HorsesSource";
 
 export function Data() {
   const { byId, lf } = useInds();
@@ -16,6 +17,7 @@ export function Data() {
         desc="Os números principais do setor em 2025, com a linha do tempo de cada um. No acesso gratuito, as séries mostram 2024 e 2025."
         actions={<a className="btn btn--glass" href="#indicadores"><span>Ver todos os indicadores</span></a>} />
       <div className="kpis">{["rebanho", "municipios", "gta", "comex"].map((id) => <Kpi key={id} ind={byId(id)} lf={lf} />)}</div>
+      <HorsesSource />
       <div className="panel" style={{ marginTop: 18 }}>
         <div className="panel__top"><div><p className="panel__title">Registros por raça em 2025</p><p className="panel__sub">Brasileiro de Hipismo, Quarto de Milha e Árabe. Toque em uma raça para abrir a série.</p></div></div>
         <div className="breeds">

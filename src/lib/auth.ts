@@ -8,6 +8,7 @@ export interface AuthUser {
   phone?: string;
   status: string;
   plan?: string | null;
+  role?: string | null;
 }
 
 export interface LoginRequestDTO {
@@ -29,7 +30,7 @@ export interface ChangePasswordDTO {
   password: string;
 }
 
-const SESSION_KEY = "cieq.auth.session";
+const LEGACY_SESSION_KEY = "cieq.auth.session";
 
 async function fetchApi(path: string, init: RequestInit = {}) {
   try {
@@ -64,40 +65,44 @@ async function responseError(response: Response) {
   return new Error(`A solicitação falhou (HTTP ${response.status}).`);
 }
 
-async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetchApi(path, init);
 
   if (!response.ok) throw await responseError(response);
   return response.json() as Promise<T>;
 }
 
-async function request(path: string, init: RequestInit = {}) {
+export async function request(path: string, init: RequestInit = {}) {
   const response = await fetchApi(path, init);
 
   if (!response.ok) throw await responseError(response);
   return response;
 }
 
-export function getStoredSession(): AuthUser | null {
+/** A sessão agora vive só no cookie HttpOnly do servidor; remove o resquício antigo do localStorage. */
+export function clearLegacySession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
+    localStorage.removeItem(LEGACY_SESSION_KEY);
   } catch {
-    return null;
+    // sem armazenamento: nada a limpar
   }
 }
 
-export function persistSession(user: AuthUser | null) {
-  try {
-    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    else localStorage.removeItem(SESSION_KEY);
-  } catch {
-    // The server cookie remains the source of authentication when storage is unavailable.
-  }
+/**
+ * Consulta GET /auth/session com o cookie (credentials: "include").
+ * Retorna o usuário logado, ou null se não houver sessão válida.
+ * Lança erro apenas quando não foi possível saber (rede fora, 5xx).
+ */
+export async function fetchSession(): Promise<AuthUser | null> {
+  const response = await fetchApi("/auth/session", { method: "GET" });
+  if (response.status === 401 || response.status === 403 || response.status === 404) return null;
+  if (!response.ok) throw await responseError(response);
+  return response.json() as Promise<AuthUser>;
 }
 
-export function clearSession() {
-  persistSession(null);
+/** POST /auth/logout: o servidor expira o cookie AUTH_TOKEN. */
+export async function logoutRequest(): Promise<void> {
+  await request("/auth/logout", { method: "POST" });
 }
 
 export function loginUser(email: string, password: string): Promise<AuthUser> {

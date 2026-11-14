@@ -50,7 +50,7 @@ export function Dados() {
     }
     const keepLeads = getState().leads;
     const keepUser = getAuthUser();
-    mutate(() => ({ ...DEFAULT(), leads: keepLeads, authUser: keepUser }));
+    mutate(() => ({ ...DEFAULT(), leads: keepLeads, authUser: keepUser, authStatus: getState().authStatus, dbSeries: getState().dbSeries }));
     setConfirm(false);
     setVer((x) => x + 1);
     toast("Dados de exemplo restaurados");

@@ -4,7 +4,7 @@ import { ANOS, FREE } from "./data";
 
 export function useInds() {
   const st = useAppState();
-  const inds = useMemo(() => applySeries(st.series), [st.series]);
+  const inds = useMemo(() => applySeries(st.series), [st.series, st.dbSeries, st.authUser]);
   const byId = (id: string) => inds.find((i) => i.id === id)!;
   const pro = isPro();
   const lf = pro ? 0 : ANOS.indexOf(FREE[0]);

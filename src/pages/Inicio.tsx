@@ -7,6 +7,7 @@ import { useInds } from "../lib/useInds";
 import { Kpi, cv } from "../components/Kpi";
 import { Page, PageHeader } from "../components/PageHeader";
 import { useReveal } from "../lib/hooks";
+import { HorsesSource } from "../components/HorsesSource";
 
 interface Produto { id?: string; n?: string; nome: string; tag: string; sub?: string; img?: string; href: string; txt: string; itens: string[]; publico: string }
 
@@ -138,6 +139,7 @@ export function Inicio() {
           <span className="kpi__u">{hits} disparado(s) em {last(ANOS)}</span><span className="kpi__delta">{pro ? "Plataforma PRO ativa" : "Disponível no PRO"}</span>
         </a>
       </div>
+      <HorsesSource />
       <div className="grid-home">
         <div className="panel panel--night dark">
           <div className="panel__top"><div><p className="panel__title">Ecossistema de produtos</p><p className="panel__sub">Quatro produtos sobre a mesma base de dados. Passe o mouse ou toque para ver o que cada um entrega.</p></div></div>

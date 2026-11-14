@@ -1,13 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import { GlobalSearch } from "./components/GlobalSearch";
 import { Drawer } from "./components/Drawer";
 import { ModalHost, Toast } from "./components/Overlays";
 import { Sidebar } from "./components/Sidebar";
 import { RM } from "./lib/format";
 import { ALIAS, ANCHOR_PAGE, PAGES, PAGE_IDS } from "./lib/pages";
-import { mutate, getAuthUser, isAuthenticated, isPro, logoutUser } from "./lib/store";
+import { mutate, getAuthUser, isAdmin, isAuthenticated, isPro, setAuthStatus, setAuthUser, useAuthStatus, useAuthUser } from "./lib/store";
+import { fetchSession } from "./lib/auth";
+import { loadHorses, resetHorses } from "./lib/horses";
+import { AdminApp } from "./admin/AdminApp";
 import { AuthScreen } from "./components/AuthScreen";
-import { closeDrawer, closeModal, drawerIsOpen, modalIsOpen } from "./lib/ui";
+import { SessionSplash } from "./components/SessionSplash";
+import { ProfileButton } from "./components/ProfileModal";
+import { closeDrawer, closeModal, drawerIsOpen, modalIsOpen, toast } from "./lib/ui";
 import { Close, Lock } from "./lib/icons";
 import { Data } from "./pages/Data";
 import { Dados } from "./pages/Dados";
@@ -37,6 +42,10 @@ const PROTECTED_PAGES = new Set([
   "pesquisa", "proposta", "educacao",
 ]);
 
+const isAdminTok = (tok: string) => tok === "admin" || tok.startsWith("admin/");
+/* #admin só abre para ADM; a interface esconde, o backend é quem protege os endpoints */
+const adminDenied = () => isAdminTok(location.hash.slice(1).split("?")[0]) && !isAdmin();
+
 /* roteamento por hash; endereços antigos continuam funcionando */
 function parseHash() {
   let raw = (location.hash || "#inicio").slice(1) || "inicio";
@@ -48,10 +57,22 @@ function parseHash() {
     return { page, anchor: null, query: query ? `?${query}` : "" };
   }
 
+  if (isAdminTok(tok)) return { page: isAdmin() ? "admin" : "inicio", anchor: null, query: query ? `?${query}` : "" };
+
   let page: string | null = PAGE_IDS.includes(pageTok) ? pageTok : null;
   let anchor: string | null = null;
   if (!page && ANCHOR_PAGE[tok]) { page = ANCHOR_PAGE[tok]; anchor = tok; }
   return { page: page || "inicio", anchor, query: query ? `?${query}` : "" };
+}
+
+/* rota inicial/atual já com o bloqueio das telas PRO aplicado */
+function resolveRoute() {
+  const next = parseHash();
+  const blocked = PROTECTED_PAGES.has(next.page) && !isPro();
+  return {
+    route: blocked ? { ...next, page: "inicio", anchor: null } : next,
+    unavailable: blocked ? next.page : null,
+  };
 }
 
 function Footer() {
@@ -75,33 +96,68 @@ function Footer() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => {
-    const initial = parseHash();
-    return PROTECTED_PAGES.has(initial.page) && !isPro()
-      ? { ...initial, page: "inicio", anchor: null }
-      : initial;
-  });
+  const authStatus = useAuthStatus();
+  const authUser = useAuthUser();
+  const [route, setRoute] = useState(() => resolveRoute().route);
   const [sideOpen, setSideOpen] = useState(false);
   const [sideCollapsed, setSideCollapsed] = useState(false);
-  const [unavailablePage, setUnavailablePage] = useState<string | null>(() => {
-    const initial = parseHash();
-    return PROTECTED_PAGES.has(initial.page) && !isPro() ? initial.page : null;
-  });
+  const [unavailablePage, setUnavailablePage] = useState<string | null>(() => resolveRoute().unavailable);
   const currentRoute = useRef(route);
   currentRoute.current = route;
-  const isLoggedIn = isAuthenticated();
+  const isLoggedIn = authStatus === "authenticated";
   const page = route.page;
-  const meta = PAGES.find((p) => p.id === page)!;
+  const meta = PAGES.find((p) => p.id === page);
   const View = VIEWS[page];
 
+  /* 1) ao abrir o app, pergunta ao servidor quem está logado (cookie via credentials: include) */
+  const verifySession = useCallback(() => {
+    setAuthStatus("checking");
+    fetchSession().then(setAuthUser).catch(() => setAuthUser(null)); /* qualquer erro em /auth/session: segue para o login */
+  }, []);
+  useEffect(() => { verifySession(); }, [verifySession]);
+
+  /* 2) quando o resultado chega (ou o usuário sai), leva para a tela certa */
+  useLayoutEffect(() => {
+    if (authStatus === "checking") return;
+    const tok = location.hash.slice(1).split("?")[0] || "inicio";
+    const onAuthPage = AUTH_PAGES.has(ALIAS[tok] || tok);
+    if (isAuthenticated() && onAuthPage) { location.hash = "#inicio"; return; }
+    if (!isAuthenticated() && !onAuthPage) { location.hash = "#login"; return; }
+    if (adminDenied()) { toast("Acesso restrito a administradores."); location.hash = "#inicio"; return; }
+    const next = resolveRoute();
+    setRoute(next.route);
+    setUnavailablePage(next.unavailable);
+  }, [authStatus]);
+
+  /* carrega os totais de cavalos do banco (GET /data/total-horses) para os números do plano FREE */
+  const plan = authUser?.plan;
   useEffect(() => {
-    if (!isLoggedIn && !AUTH_PAGES.has(page) && page !== "inicio") {
-      location.hash = "#login";
-    }
-    if (isLoggedIn && AUTH_PAGES.has(page)) {
-      location.hash = "#inicio";
-    }
-  }, [isLoggedIn, page]);
+    if (!isLoggedIn) { resetHorses(); return; }
+    if (!isPro()) void loadHorses();
+  }, [isLoggedIn, plan]);
+
+  /* 3) ao voltar para a aba, confere se a sessão continua válida */
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    let busy = false;
+    const recheck = () => {
+      if (document.visibilityState !== "visible" || busy) return;
+      busy = true;
+      fetchSession()
+        .then((user) => {
+          if (!user) {
+            toast("Sua sessão expirou. Entre novamente.");
+            setAuthUser(null);
+          } else if (JSON.stringify(user) !== JSON.stringify(getAuthUser())) {
+            setAuthUser(user);
+          }
+        })
+        .catch(() => { /* sem rede: mantém a tela atual */ })
+        .finally(() => { busy = false; });
+    };
+    document.addEventListener("visibilitychange", recheck);
+    return () => document.removeEventListener("visibilitychange", recheck);
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (unavailablePage && location.hash.slice(1) !== page) {
@@ -111,6 +167,11 @@ export default function App() {
 
   useEffect(() => {
     const on = () => {
+      if (adminDenied()) {
+        toast("Acesso restrito a administradores.");
+        history.replaceState(null, "", `${location.pathname}${location.search}#${currentRoute.current.page}`);
+        return;
+      }
       const next = parseHash();
       if (PROTECTED_PAGES.has(next.page) && !isPro()) {
         setUnavailablePage(next.page);
@@ -132,6 +193,7 @@ export default function App() {
       document.title = "CIEQ · Acesso";
       return;
     }
+    if (!meta) return;
     document.title = meta.title + " · Plataforma CIEQ";
     mutate((s) => ({ ...s, ultimaPagina: page }));
     if (!route.anchor) window.scrollTo(0, 0);
@@ -163,9 +225,24 @@ export default function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, [unavailablePage]);
 
+  if (authStatus === "checking") return <SessionSplash />;
+
   if (!isLoggedIn) {
-    return <AuthScreen mode={page as "login" | "register" | "recover" | "confirm-email"} query={route.query} />;
+    const mode = (AUTH_PAGES.has(page) ? page : "login") as "login" | "register" | "recover" | "confirm-email";
+    return (
+      <>
+        <AuthScreen mode={mode} query={route.query} />
+        <Toast />
+      </>
+    );
   }
+
+  if (page === "admin") {
+    return <AdminApp section={location.hash.slice(1).split("?")[0].split("/")[1] || "total-cavalos"} />;
+  }
+
+  /* logado, mas a rota ainda aponta para uma tela de acesso: aguarda o redirecionamento */
+  if (!View || !meta) return <SessionSplash />;
 
   return (
     <>
@@ -189,12 +266,7 @@ export default function App() {
               <b>{meta.title}</b>
             </nav>
             <GlobalSearch page={page} />
-            <div className="bar__user">
-              <span>{getAuthUser()?.name || "Conta"}</span>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => { logoutUser(); location.hash = "#login"; }}>
-                Sair
-              </button>
-            </div>
+            <div className="bar__user"><ProfileButton /></div>
           </header>
           <main id="conteudo" className="content">
             <View key={page} />
