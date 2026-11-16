@@ -1698,3 +1698,12 @@ body::before { background: var(--mist); }
 .profile-list > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .profile-list dt { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); padding-top: 3px; }
 .profile-list dd { margin: 0; overflow-wrap: anywhere; }
+
+/* importação de planilha */
+.import-saving { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 88px; }
+.import-saving .body { margin: 0; }
+.import-progress { width: 100%; height: 12px; border: 0; border-radius: 999px; overflow: hidden; background: var(--mist-2); accent-color: var(--green); }
+.import-progress::-webkit-progress-bar { background: var(--mist-2); }
+.import-progress::-webkit-progress-value { background: var(--green); transition: width 200ms ease; }
+.import-progress::-moz-progress-bar { background: var(--green); }
+.modal code { font-family: var(--mono); font-size: 0.82em; background: var(--mist); padding: 1px 6px; border-radius: 6px; }

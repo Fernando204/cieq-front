@@ -4,6 +4,7 @@ import { Seg } from "../components/Seg";
 import { nf } from "../lib/format";
 import { createHorse, deleteHorse, loadHorses, updateHorse, useHorses, type TotalHorses } from "../lib/horses";
 import { closeModal, openModal, toast } from "../lib/ui";
+import { openImport } from "./ImportHorses";
 
 type SortKey = "year" | "uf" | "mu" | "total" | "updatedAt";
 const SORTS: [SortKey, string][] = [["year", "Ano"], ["uf", "Estado"], ["mu", "Município"], ["total", "Total de cavalos"], ["updatedAt", "Última atualização"]];
@@ -154,6 +155,7 @@ export function TotalHorsesAdmin() {
         desc="Registros de quantidade de cavalos por município e ano, salvos no banco de dados. Filtre, ordene, edite ou crie novos registros."
         actions={<>
           <button className="btn btn--primary btn--sm" type="button" onClick={openCreate}>Novo registro</button>
+          <button className="btn btn--ghost btn--sm" type="button" onClick={openImport}>Importar planilha</button>
           <button className="btn btn--ghost btn--sm" type="button" disabled={status === "loading"} onClick={() => void loadHorses(true)}>{status === "loading" ? "Atualizando..." : "Atualizar"}</button>
         </>} />
 

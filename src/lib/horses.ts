@@ -18,6 +18,8 @@ export type TotalHorsesInput = Pick<TotalHorses, "uf" | "mu" | "year" | "total">
 const BASE = "/data/total-horses";
 
 type Raw = Record<string, unknown>;
+type SpringPage<T> = { content: T[]; totalPages: number };
+const PAGE_SIZE = 500;
 
 const iso = (v: unknown): string | undefined =>
   v == null ? undefined : typeof v === "number" ? new Date(v < 1e11 ? v * 1000 : v).toISOString() : String(v);
@@ -75,12 +77,33 @@ function buildSeries(records: TotalHorses[]): DbSeries {
 
 let inflight: Promise<void> | null = null;
 
-/** GET /data/total-horses. Sem force, não repete a chamada se já carregou. */
+async function getHorsesPage(page: number): Promise<SpringPage<Raw>> {
+  const result = await requestJson<Partial<SpringPage<Raw>>>(`${BASE}?page=${page}&size=${PAGE_SIZE}`);
+  if (!Array.isArray(result.content) || typeof result.totalPages !== "number" || !Number.isInteger(result.totalPages) || result.totalPages < 0) {
+    throw new Error("Resposta inesperada ao carregar os registros de cavalos.");
+  }
+  return { content: result.content, totalPages: result.totalPages };
+}
+
+async function getAllHorses(): Promise<Raw[]> {
+  const records: Raw[] = [];
+  let page = 0;
+  let totalPages = 1;
+  do {
+    const result = await getHorsesPage(page);
+    records.push(...result.content);
+    totalPages = result.totalPages;
+    page++;
+  } while (page < totalPages);
+  return records;
+}
+
+/** GET /data/total-horses. Lê todas as páginas; sem force, não repete se já carregou. */
 export function loadHorses(force = false): Promise<void> {
   if (inflight) return inflight;
   if (!force && hs.status === "ready") return Promise.resolve();
   set({ status: "loading", error: "" });
-  inflight = requestJson<Raw[]>(BASE)
+  inflight = getAllHorses()
     .then((list) => set({ status: "ready", records: list.map(normalize).filter((r): r is TotalHorses => r !== null) }))
     .catch((e: unknown) => set({ status: "error", error: e instanceof Error ? e.message : "Falha ao carregar." }))
     .finally(() => { inflight = null; });
@@ -100,10 +123,50 @@ function must(raw: Raw): TotalHorses {
   return rec;
 }
 
+async function postHorse(input: TotalHorsesInput): Promise<TotalHorses> {
+  return must(await requestJson<Raw>(BASE, { method: "POST", body: JSON.stringify(toPayload(input)) }));
+}
+
+async function postHorses(items: TotalHorsesInput[]): Promise<TotalHorses[]> {
+  const result = await requestJson<Raw[]>(`${BASE}/batch`, { method: "POST", body: JSON.stringify(items.map(toPayload)) });
+  if (!Array.isArray(result)) throw new Error("Resposta inesperada ao importar os registros.");
+  return result.map(must);
+}
+
 export async function createHorse(input: TotalHorsesInput): Promise<TotalHorses> {
-  const rec = must(await requestJson<Raw>(BASE, { method: "POST", body: JSON.stringify(toPayload(input)) }));
+  const rec = await postHorse(input);
   set({ records: [rec, ...hs.records] });
   return rec;
+}
+
+/* ---------- importação em lote ---------- */
+export interface ImportResult {
+  ok: number;
+  failed: number;
+  /** registros que podem ser reenviados após falha */
+  retry: TotalHorsesInput[];
+  error: string;
+}
+
+export async function importHorses(items: TotalHorsesInput[]): Promise<ImportResult> {
+  try {
+    const created = await postHorses(items);
+    set({ records: [...created, ...hs.records] });
+    const failed = Math.max(0, items.length - created.length);
+    return {
+      ok: created.length,
+      failed,
+      retry: [],
+      error: failed ? `O servidor confirmou ${created.length} de ${items.length} registros.` : "",
+    };
+  } catch (e) {
+    return {
+      ok: 0,
+      failed: items.length,
+      retry: items,
+      error: e instanceof Error ? e.message : "Falha ao enviar.",
+    };
+  }
 }
 
 export async function updateHorse(id: string, input: TotalHorsesInput): Promise<TotalHorses> {
