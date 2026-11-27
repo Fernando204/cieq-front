@@ -11,7 +11,9 @@ const SORTS: [SortKey, string][] = [["year", "Ano"], ["uf", "Estado"], ["mu", "M
 const PAGE_SIZE = 25;
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const pt = (a: string, b: string) => a.localeCompare(b, "pt");
+/* um único Collator é muito mais rápido que localeCompare(…, "pt") ao ordenar dezenas de milhares de linhas */
+const collator = new Intl.Collator("pt");
+const pt = collator.compare;
 const dateBr = (iso?: string) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toLocaleDateString("pt-BR") : "–");
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Não foi possível concluir a operação.");
 
@@ -110,7 +112,8 @@ const openDelete = (r: TotalHorses) => openModal("Excluir registro?", <DeleteBod
 
 /* ---------- aba "Total de cavalos" ---------- */
 export function TotalHorsesAdmin() {
-  const { status, records, error } = useHorses();
+  const { status, records, error, loaded, expected } = useHorses();
+  const loading = status === "loading";
   const [uf, setUf] = useState("");
   const [q, setQ] = useState("");
   const [from, setFrom] = useState(0);
@@ -124,10 +127,13 @@ export function TotalHorsesAdmin() {
   const ufs = useMemo(() => [...new Set(records.map((r) => r.uf).filter(Boolean))].sort(pt), [records]);
   const years = useMemo(() => [...new Set(records.map((r) => r.year))].sort((a, b) => a - b), [records]);
 
+  /* município normalizado calculado uma vez por lista, não a cada tecla digitada na busca */
+  const muKeys = useMemo(() => new Map(records.map((r) => [r, norm(r.mu)])), [records]);
+
   const rows = useMemo(() => {
     const nq = norm(q);
     const list = records.filter((r) =>
-      (!uf || r.uf === uf) && (!from || r.year >= from) && (!to || r.year <= to) && (!nq || norm(r.mu).includes(nq)));
+      (!uf || r.uf === uf) && (!from || r.year >= from) && (!to || r.year <= to) && (!nq || (muKeys.get(r) ?? "").includes(nq)));
     const sign = dir === "asc" ? 1 : -1;
     return list.sort((a, b) => {
       let r = 0;
@@ -139,7 +145,7 @@ export function TotalHorsesAdmin() {
       if (r !== 0) return r * sign;
       return pt(a.uf, b.uf) || pt(a.mu, b.mu) || a.year - b.year;
     });
-  }, [records, uf, q, from, to, sort, dir]);
+  }, [records, muKeys, uf, q, from, to, sort, dir]);
 
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const cur = Math.min(page, pages);
@@ -156,7 +162,7 @@ export function TotalHorsesAdmin() {
         actions={<>
           <button className="btn btn--primary btn--sm" type="button" onClick={openCreate}>Novo registro</button>
           <button className="btn btn--ghost btn--sm" type="button" onClick={openImport}>Importar planilha</button>
-          <button className="btn btn--ghost btn--sm" type="button" disabled={status === "loading"} onClick={() => void loadHorses(true)}>{status === "loading" ? "Atualizando..." : "Atualizar"}</button>
+          <button className="btn btn--ghost btn--sm" type="button" disabled={loading} onClick={() => void loadHorses(true)}>{loading ? "Atualizando..." : "Atualizar"}</button>
         </>} />
 
       <div className="toolbar">
@@ -197,9 +203,13 @@ export function TotalHorsesAdmin() {
       <div className="panel">
         <div className="panel__top">
           <p className="panel__sub" role="status">
-            {status === "loading" && !records.length
+            {loading && !records.length
               ? "Carregando registros…"
               : `${nf(rows.length)} de ${nf(records.length)} registros · soma dos filtrados: ${nf(sum)} cabeças`}
+            {loading && (records.length > 0 || loaded > 0) && (
+              <> · <b>carregando {nf(loaded)}{expected ? ` de ${nf(expected)}` : ""}{expected ? ` (${Math.min(100, Math.floor((loaded / expected) * 100))}%)` : ""}</b>
+                {records.length > 0 && " — os totais ainda são parciais"}</>
+            )}
           </p>
         </div>
         <div className="tablebox">
@@ -215,7 +225,7 @@ export function TotalHorsesAdmin() {
                   </td>
                 </tr>
               ))}
-              {!visible.length && status !== "loading" && (
+              {!visible.length && !loading && (
                 <tr><td colSpan={6}>{records.length ? "Nenhum registro encontrado com esses filtros." : "Nenhum registro ainda. Use “Novo registro” para criar o primeiro."}</td></tr>
               )}
             </tbody>

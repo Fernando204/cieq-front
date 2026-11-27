@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   changePassword,
   confirmEmailToken,
@@ -10,6 +10,8 @@ import {
   type RegisterDTO,
 } from "../lib/auth";
 import { getAuthUser, setAuthUser } from "../lib/store";
+import { createSpring, finePointer, motionAllowed, type Spring } from "../lib/spring";
+import { AuthCarousel, BrandSignature } from "./AuthShowcase";
 
 type ViewMode = "login" | "register" | "recover" | "confirm-email";
 
@@ -44,6 +46,83 @@ function passwordStrength(value: string) {
   return Math.min(score, 4);
 }
 
+/* Rótulo dos botões principais: texto, seta que avança no hover e indicador de carregamento. */
+function BtnLabel({ loading, busy, idle }: { loading: boolean; busy: string; idle: string }) {
+  return (
+    <>
+      {loading ? <span className="lx-spinner" aria-hidden="true"></span> : null}
+      <span>{loading ? busy : idle}</span>
+      {loading ? null : (
+        <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      )}
+    </>
+  );
+}
+
+/* Efeitos de mouse da tela de acesso: cavalo do fundo com inércia, assinatura que inclina,
+ * brilho que acompanha o cursor no cartão e botões magnéticos. Desligados em "reduzir movimento". */
+function useAuthMotion(shellRef: React.RefObject<HTMLDivElement>, cardRef: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    const shell = shellRef.current;
+    const card = cardRef.current;
+    if (!shell || !card || !motionAllowed() || !finePointer()) return;
+
+    const ghost = shell.querySelector<HTMLElement>("[data-ghost] img");
+    const sig = shell.querySelector<HTMLElement>("[data-sig-inner]");
+    const springs: Spring[] = [];
+    const drift = createSpring((x, y) => { if (ghost) ghost.style.translate = `${x}px ${y}px`; }, 50, 14);
+    const sigTilt = createSpring((x, y) => {
+      if (sig) sig.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${y * -8}deg)`;
+    }, 120, 16);
+    springs.push(drift, sigTilt);
+
+    const onShellMove = (e: PointerEvent) => {
+      const dx = e.clientX / window.innerWidth - 0.5;
+      const dy = e.clientY / window.innerHeight - 0.5;
+      drift.to(dx * -46, dy * -30);
+      sigTilt.to(dx, dy);
+    };
+    const onShellLeave = () => { drift.to(0, 0); sigTilt.to(0, 0); };
+
+    const magnets = new WeakMap<HTMLElement, Spring>();
+    let current: HTMLElement | null = null;
+    const magnetFor = (btn: HTMLElement) => {
+      let m = magnets.get(btn);
+      if (!m) {
+        m = createSpring((x, y) => { btn.style.translate = `${x}px ${y}px`; }, 260, 20);
+        magnets.set(btn, m);
+        springs.push(m);
+      }
+      return m;
+    };
+    const onCardMove = (e: PointerEvent) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--gx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--gy", `${e.clientY - r.top}px`);
+      const btn = (e.target as Element).closest<HTMLElement>("[data-magnetic]");
+      if (current && current !== btn) magnetFor(current).to(0, 0);
+      current = btn;
+      if (btn && !btn.hasAttribute("disabled")) {
+        const b = btn.getBoundingClientRect();
+        magnetFor(btn).to((e.clientX - b.left - b.width / 2) * 0.12, (e.clientY - b.top - b.height / 2) * 0.3);
+      }
+    };
+    const onCardLeave = () => { if (current) magnetFor(current).to(0, 0); current = null; };
+
+    shell.addEventListener("pointermove", onShellMove);
+    shell.addEventListener("pointerleave", onShellLeave);
+    card.addEventListener("pointermove", onCardMove);
+    card.addEventListener("pointerleave", onCardLeave);
+    return () => {
+      shell.removeEventListener("pointermove", onShellMove);
+      shell.removeEventListener("pointerleave", onShellLeave);
+      card.removeEventListener("pointermove", onCardMove);
+      card.removeEventListener("pointerleave", onCardLeave);
+      springs.forEach((sp) => sp.stop());
+    };
+  }, [shellRef, cardRef]);
+}
+
 export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
   const [screen, setScreen] = useState<ViewMode>(mode);
   const [loading, setLoading] = useState(false);
@@ -55,6 +134,10 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
   const [recovery, setRecovery] = useState({ email: "", code: "", password: "", confirmPassword: "" });
   const [recoveryStep, setRecoveryStep] = useState<1 | 2 | 3>(1);
   const [confirmResult, setConfirmResult] = useState<"success" | "invalid" | "expired" | "error" | null>(null);
+
+  const shellRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  useAuthMotion(shellRef, cardRef);
 
   useEffect(() => setScreen(mode), [mode]);
 
@@ -263,9 +346,9 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
           </div>
         </div>
         <div className="auth-actions auth-actions--stack">
-          <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
-            {loading ? "Entrando..." : "Entrar"}
-          </button>
+          <button type="submit" className="btn btn--primary btn--lg" disabled={loading} aria-busy={loading} data-magnetic>
+              <BtnLabel loading={loading} busy="Entrando..." idle="Entrar" />
+            </button>
         </div>
         <div className="auth-links">
           <button type="button" className="text-button" onClick={() => goToHash("recover")}>Esqueceu sua senha?</button>
@@ -327,9 +410,9 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
         ) : null}
 
         <div className="auth-actions auth-actions--stack">
-          <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
-            {loading ? "Cadastrando..." : "Criar conta"}
-          </button>
+          <button type="submit" className="btn btn--primary btn--lg" disabled={loading} aria-busy={loading} data-magnetic>
+              <BtnLabel loading={loading} busy="Cadastrando..." idle="Criar conta" />
+            </button>
         </div>
         <div className="auth-links auth-links--center">
           <button type="button" className="text-button" onClick={() => goToHash("login")}>Já tenho conta</button>
@@ -347,8 +430,8 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
             <input id="recover-email" type="email" value={recovery.email} onChange={(event) => setRecovery({ ...recovery, email: event.target.value })} placeholder="nome@cieq.com.br" autoComplete="email" />
           </div>
           <div className="auth-actions auth-actions--stack">
-            <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
-              {loading ? "Enviando..." : "Enviar código"}
+            <button type="submit" className="btn btn--primary btn--lg" disabled={loading} aria-busy={loading} data-magnetic>
+              <BtnLabel loading={loading} busy="Enviando..." idle="Enviar código" />
             </button>
           </div>
           <div className="auth-links auth-links--center">
@@ -366,8 +449,8 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
             <input id="recover-code" type="text" value={recovery.code} onChange={(event) => setRecovery({ ...recovery, code: event.target.value })} placeholder="Código recebido por e-mail" autoComplete="one-time-code" inputMode="numeric" />
           </div>
           <div className="auth-actions auth-actions--stack">
-            <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
-              {loading ? "Validando..." : "Continuar"}
+            <button type="submit" className="btn btn--primary btn--lg" disabled={loading} aria-busy={loading} data-magnetic>
+              <BtnLabel loading={loading} busy="Validando..." idle="Continuar" />
             </button>
           </div>
         </form>
@@ -395,47 +478,49 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
           </div>
         </div>
         <div className="auth-actions auth-actions--stack">
-          <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
-            {loading ? "Salvando..." : "Salvar senha"}
-          </button>
+          <button type="submit" className="btn btn--primary btn--lg" disabled={loading} aria-busy={loading} data-magnetic>
+              <BtnLabel loading={loading} busy="Salvando..." idle="Salvar senha" />
+            </button>
         </div>
       </form>
     );
   }
 
-  return (
-    <div className="auth-shell">
-      <section className="auth-hero" aria-label="Apresentação da plataforma CIEQ">
-        <div className="auth-hero__brand">
-          <img src="/assets/img/logos/cieq-brasil.png" alt="CIEQ" />
-          <div>
-            <strong>CIEQ</strong>
-            <span>Plataforma de inteligência equina</span>
-          </div>
-        </div>
-        <div className="auth-hero__media">
-          <img src="/assets/img/hero/campo-1.webp" alt="Campo equestre" />
-        </div>
-        <div className="auth-hero__content">
-          <p className="kicker">CIEQ + Dados</p>
-          <h1>Inteligência para compreender e transformar o mercado equestre.</h1>
-          <p>Dados, indicadores e análises estratégicas para conectar informações e revelar oportunidades em todo o setor equino.</p>
-          <ul>
-            <li>Dados e indicadores do mercado equestre em um só lugar.</li>
-            <li>Informações confiáveis para decisões estratégicas.</li>
-            <li>Inteligência de mercado baseada em dados e pesquisas.</li>
-          </ul>
-        </div>
-      </section>
+  const isTabbed = screen === "login" || screen === "register";
 
-      <section className="auth-card" aria-label="Tela de autenticação CIEQ">
-        <div className="auth-card__brand">
-          <img src="/assets/img/logos/cieq-brasil.png" alt="Logo CIEQ" />
-          <div>
-            <strong>CIEQ</strong>
-            <small>acesso à plataforma</small>
-          </div>
+  return (
+    <div className="lx" ref={shellRef}>
+      <AuthCarousel>
+        <BrandSignature tone="dark" />
+        <div className="lx__copy">
+          <p className="lx__kicker"><span aria-hidden="true"></span>Plataforma de inteligência equina</p>
+          <h1>Metodologia validada com <em>inteligência aplicada.</em></h1>
+          <p className="lx__sub">Uma nova forma de enxergar os dados do mercado equestre.</p>
         </div>
+      </AuthCarousel>
+
+      <aside className="lx-card" ref={cardRef} aria-label="Tela de autenticação CIEQ">
+        <div className="lx-card__body">
+          <span className="lx-card__shine" aria-hidden="true"></span>
+          <div className="lx-card__brand">
+            <img src="/assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width={538} height={272} />
+            <span>Acesso à plataforma</span>
+          </div>
+
+          {isTabbed ? (
+            <div className={`lx-tabs${screen === "register" ? " is-register" : ""}`} role="group" aria-label="Escolher acesso">
+              <span className="lx-tabs__pill" aria-hidden="true"></span>
+              <button type="button" aria-pressed={screen === "login"} onClick={() => goToHash("login")}>Entrar</button>
+              <button type="button" aria-pressed={screen === "register"} onClick={() => goToHash("register")}>Criar conta</button>
+            </div>
+          ) : screen === "recover" ? (
+            <div className="lx-steps" aria-label={`Etapa ${recoveryStep} de 3`}>
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={n <= recoveryStep ? "is-on" : ""}></span>
+              ))}
+              <small>Etapa {recoveryStep} de 3</small>
+            </div>
+          ) : null}
 
         <div className="auth-card__content" key={screen}>
           {screen === "login" ? (
@@ -473,7 +558,9 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
               <h2>Confirmação de e-mail</h2>
               <p>{confirmMessage}</p>
               {confirmResult === "success" ? (
-                <button type="button" className="btn btn--primary btn--lg" onClick={() => goToHash("login")}>Ir para o login</button>
+                <button type="button" className="btn btn--primary btn--lg" onClick={() => goToHash("login")} data-magnetic>
+                  <BtnLabel loading={false} busy="" idle="Ir para o login" />
+                </button>
               ) : null}
             </div>
           ) : null}
@@ -482,7 +569,9 @@ export function AuthScreen({ mode, query = "" }: AuthScreenProps) {
         {status ? <div className={`auth-status auth-status--${status.kind}`} role="alert">{status.text}</div> : null}
 
         {userName ? <div className="auth-welcome">Olá, {userName}</div> : null}
-      </section>
+          <p className="lx-card__foot">Dados, indicadores e análises estratégicas do setor equino.</p>
+        </div>
+      </aside>
     </div>
   );
 }

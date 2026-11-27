@@ -14,13 +14,16 @@ export function HorsesSource() {
       </p>
     );
   }
-  if (h.status !== "ready") return <p className="note" style={{ marginTop: 12 }} role="status">Carregando dados do banco CIEQ…</p>;
+  if (h.status !== "ready") {
+    const pct = h.expected ? ` (${Math.min(100, Math.floor((h.loaded / h.expected) * 100))}%)` : "";
+    return <p className="note" style={{ marginTop: 12 }} role="status">Carregando dados do banco CIEQ…{pct}</p>;
+  }
   if (!h.records.length) return <p className="note" style={{ marginTop: 12 }}>O banco ainda não tem registros de total de cavalos. Exibindo dados de demonstração.</p>;
 
-  const years = h.records.map((r) => r.year);
+  const lastYear = h.records.reduce((m, r) => Math.max(m, r.year), 0); // Math.max(...lista) estoura a pilha com muitos registros
   return (
     <p className="note" style={{ marginTop: 12 }}>
-      Rebanho e municípios com equinos carregados do banco de dados CIEQ ({h.records.length.toLocaleString("pt-BR")} registros, até {Math.max(...years)}).
+      Rebanho e municípios com equinos carregados do banco de dados CIEQ ({h.records.length.toLocaleString("pt-BR")} registros, até {lastYear}).
     </p>
   );
 }
