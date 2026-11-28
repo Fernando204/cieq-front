@@ -625,3 +625,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .quad { --p: 1 !important; }
   .curtain { display: none !important; }
 }
+
+/* ---------- acesso à plataforma no topo ("Acesse a inteligência") ---------- */
+.topbar__end { display: flex; align-items: center; gap: 10px; }
+.topcta { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 13px; border-radius: var(--r); background: var(--navy-900); color: #fff; font-size: .9rem; font-weight: 700; letter-spacing: .01em; text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-sm); transition: background-color 250ms, color 250ms, box-shadow 250ms var(--ease-out), transform 200ms var(--ease-out); }
+.topcta svg { width: 18px; height: 18px; flex: none; }
+.topcta__ic { color: var(--green-hi); }
+.topcta .i { transition: transform 250ms var(--ease-out); }
+.topcta:active { transform: scale(.97); }
+.topbar.is-dark .topcta { background: var(--green); color: #04121f; box-shadow: none; }
+.topbar.is-dark .topcta__ic { color: #04121f; }
+@media (hover: hover) {
+  .topcta:hover { background: var(--green); color: #04121f; box-shadow: var(--shadow-md); }
+  .topcta:hover .topcta__ic { color: #04121f; }
+  .topcta:hover .i { transform: translateX(3px); }
+  .topbar.is-dark .topcta:hover { background: var(--green-hi); }
+}
+/* no celular o topo fica só com a marca e o menu; o acesso aparece dentro do menu */
+@media (max-width: 600px) { .topcta { display: none; } }
+
+.mmenu__cta { display: inline-flex; align-items: center; justify-self: start; gap: 12px; min-height: 56px; padding: 0 20px; border-radius: var(--r); background: var(--green); color: #04121f; font-size: 1.1rem; font-weight: 760; text-decoration: none; opacity: 0; transform: translateY(24px); transition: opacity 500ms var(--ease-out) 280ms, transform 600ms var(--ease-drive) 280ms, background-color 200ms; }
+.mmenu__cta svg { width: 22px; height: 22px; flex: none; }
+.mmenu.is-open .mmenu__cta { opacity: 1; transform: none; }
+.mmenu__cta:hover { background: var(--green-hi); }
+@media (prefers-reduced-motion: reduce) { .mmenu__cta { transition: none; } }
+
+/* menu do celular aberto: a barra do topo fica por cima do menu para o botão de fechar (X) aparecer */
+.topbar:has(.burger[aria-expanded="true"]) { z-index: 270; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
+.topbar:has(.burger[aria-expanded="true"]) .topbar__logo--navy { opacity: 0; }
+.topbar:has(.burger[aria-expanded="true"]) .topbar__logo--white { opacity: 1; }
+.topbar:has(.burger[aria-expanded="true"]) .topcta { visibility: hidden; }

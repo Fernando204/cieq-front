@@ -2,6 +2,16 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <script>
+    /* /workshop, /inscricoes e /plataforma sem a barra final: o servidor entrega esta página (a da raiz);
+       leva para o endereço com a barra, onde está a página certa. */
+    (function (l) {
+      var rotas = { "/workshop": "/workshop/", "/plataforma": "/plataforma/", "/inscricoes": "/inscricoes/",
+                    "/inscri%c3%a7%c3%b5es": "/inscricoes/", "/inscri%c3%a7%c3%b5es/": "/inscricoes/" };
+      var destino = rotas[l.pathname.toLowerCase()];
+      if (destino) l.replace(destino + l.search + l.hash);
+    })(location);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CIEQ – CIEQ Brasil</title>
   <meta name="description" content="A primeira infraestrutura de integração de dados e geração de inteligência da equideocultura brasileira.">
@@ -47,9 +57,12 @@
         <a href="#impacto" class="roll"><span data-t="Impacto">Impacto</span></a>
         <a href="#parceiros" class="roll"><span data-t="Parceiros">Parceiros</span></a>
       </nav>
-      <button class="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-burger>
-        <span></span><span></span>
-      </button>
+      <div class="topbar__end">
+        <a class="topcta" href="plataforma/#login" data-magnetic><svg class="topcta__ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-user"/></svg><span>Acesse a inteligência</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+        <button class="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-burger>
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -63,6 +76,7 @@
       <a href="#impacto">Impacto</a>
       <a href="#parceiros">Parceiros</a>
     </nav>
+    <a class="mmenu__cta" href="plataforma/#login"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-user"/></svg><span>Acesse a inteligência</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
     <div class="mmenu__social">
       <a href="https://www.linkedin.com/in/cieq-brasil-07782b41b/" target="_blank" rel="noopener" aria-label="Linkedin"><svg viewBox="0 0 24 24"><use href="#ic-linkedin"/></svg></a>
       <a href="https://wa.me/5515996957440" target="_blank" rel="noopener" aria-label="Whatsapp"><svg viewBox="0 0 24 24"><use href="#ic-whatsapp"/></svg></a>

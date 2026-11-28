@@ -2,6 +2,19 @@
 
 Port 1:1 do protótipo HTML/CSS/JS para **React 18 + TypeScript + Vite**. O CSS, as imagens, as fontes, os textos e os dados são os mesmos do original; só a camada de código mudou.
 
+## Rotas do site
+
+| Rota | Arquivo | O que é |
+|---|---|---|
+| `/` | `index.html` (+ `public/site/`) | Landing page do CIEQ |
+| `/plataforma/` | `plataforma/index.html` (+ `src/`) | Plataforma React |
+| `/workshop/` | `workshop/index.html` (+ `public/workshop/assets/`) | Página de inscrição do Workshop Mercado Equestre 2026 |
+| `/inscricoes/` | `inscricoes/index.html` | Lista de inscrições do workshop, só para contas com `role: "ADM"` |
+
+`/workshop`, `/plataforma`, `/inscricoes` e `/inscrições` sem a barra final são redirecionados para a versão com barra
+(script no topo do `index.html` da raiz). O workshop e a lista de inscrições usam o back-end do CIEQ: o endereço
+fica em `public/workshop/assets/js/config.js` (`API_URL`; no computador usa o mesmo host da página na porta 8083).
+
 ## Rodar
 
 ```bash

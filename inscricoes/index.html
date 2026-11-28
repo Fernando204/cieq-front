@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inscrições do workshop | CIEQ</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#061528">
+  <link rel="icon" href="/workshop/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/workshop/assets/css/inscricoes.css">
+  <script src="/workshop/assets/js/config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="top__brand" href="/workshop/" aria-label="Voltar à página do workshop">
+        <img src="/workshop/assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272">
+      </a>
+      <div class="top__title">
+        <span class="kicker">Área restrita</span>
+        <strong>Inscrições do workshop</strong>
+      </div>
+      <div class="top__user" data-user hidden>
+        <span data-user-name></span>
+        <button class="btn btn--ghost btn--sm" type="button" data-logout>Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- verificando a sessão -->
+    <section class="state" data-view="loading" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Verificando seu acesso…</p>
+    </section>
+
+    <!-- login com a conta do CIEQ -->
+    <section class="card login" data-view="login" hidden>
+      <span class="kicker">Conta CIEQ</span>
+      <h1>Entre para ver as inscrições</h1>
+      <p class="muted">Use a mesma conta da Plataforma CIEQ. Só administradores têm acesso.</p>
+      <form class="form" data-login novalidate>
+        <label class="field">
+          <span>E-mail</span>
+          <input name="email" type="email" autocomplete="username" inputmode="email" required>
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form__error" data-login-error role="alert"></p>
+        <button class="btn btn--primary" type="submit" data-login-submit>Entrar</button>
+      </form>
+    </section>
+
+    <!-- logado, mas sem role ADM -->
+    <section class="card state state--denied" data-view="denied" hidden>
+      <span class="kicker">Acesso restrito</span>
+      <h1>Sua conta não tem permissão</h1>
+      <p class="muted">A lista de inscrições é exclusiva para administradores do CIEQ. Se precisar de acesso, fale com a equipe.</p>
+      <button class="btn btn--ghost" type="button" data-logout>Entrar com outra conta</button>
+    </section>
+
+    <!-- erro de conexão com a API -->
+    <section class="card state" data-view="error" hidden>
+      <span class="kicker">Sem conexão</span>
+      <h1>Não conseguimos falar com o servidor</h1>
+      <p class="muted" data-error-text></p>
+      <button class="btn btn--primary" type="button" data-retry>Tentar de novo</button>
+    </section>
+
+    <!-- lista (somente ADM) -->
+    <section data-view="list" hidden>
+      <div class="stats">
+        <div class="stat"><span class="stat__n" data-total>0</span><span class="stat__l">inscrições</span></div>
+        <div class="stat"><span class="stat__n" data-today>0</span><span class="stat__l">nas últimas 24 h</span></div>
+        <div class="stat stat--wide"><span class="stat__l">Principais origens</span><span class="stat__src" data-sources>—</span></div>
+      </div>
+
+      <div class="tools">
+        <label class="search">
+          <span class="sr-only">Buscar</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" placeholder="Buscar por nome, e-mail, telefone ou rede social" data-search>
+        </label>
+        <button class="btn btn--ghost btn--sm" type="button" data-reload>Atualizar</button>
+        <button class="btn btn--primary btn--sm" type="button" data-csv>Baixar planilha (CSV)</button>
+      </div>
+
+      <p class="count" data-count aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Nº</th>
+              <th scope="col">Inscrito em</th>
+              <th scope="col">Nome</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Telefone / WhatsApp</th>
+              <th scope="col">Redes sociais</th>
+              <th scope="col">Origem</th>
+              <th scope="col">Envios</th>
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+        <p class="empty" data-empty hidden>Nenhuma inscrição encontrada.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/workshop/assets/js/inscricoes.js"></script>
+</body>
+</html>
