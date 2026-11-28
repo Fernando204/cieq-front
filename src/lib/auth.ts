@@ -1,4 +1,11 @@
-export const API_BASE_URL = "http://localhost:8083";
+/* Endereço do back-end do CIEQ.
+ * - VITE_API_URL (arquivo .env ou variável no build) tem prioridade;
+ * - no computador (localhost / 127.0.0.1) usa o mesmo nome da página na porta 8083,
+ *   para o cookie de login ser do mesmo site;
+ * - publicado, usa https://api.cieq.com.br (back-end na VPS). */
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+export const API_BASE_URL: string = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "")
+  || (LOCAL_HOST ? `${location.protocol}//${location.hostname}:8083` : "https://api.cieq.com.br");
 
 export interface AuthUser {
   id: string | number;
