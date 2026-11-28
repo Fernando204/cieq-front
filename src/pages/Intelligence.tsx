@@ -13,7 +13,7 @@ export function Intelligence() {
   const list = SEED.indices.filter((x) => !idxF || x.status === idxF);
   return (
     <Page id="intelligence" group="Inteligência" title="Índices CIEQ">
-      <PageHeader img="assets/img/foto/lida-1.webp" title="Índices CIEQ" desc="Índices que respondem perguntas de negócio: o que resolvem, como impactam o bolso e como impactam a criação."
+      <PageHeader img="/assets/img/foto/lida-1.webp" title="Índices CIEQ" desc="Índices que respondem perguntas de negócio: o que resolvem, como impactam o bolso e como impactam a criação."
         actions={<a className="btn btn--primary btn--sm" href="#sob-demanda"><span>Pedir um índice sob demanda</span></a>} />
       <div className="toolbar">
         <Seg label="Filtrar por estágio">

@@ -26,7 +26,7 @@ export function AdminApp({ section }: { section: string }) {
       <div className={`app admin${sideOpen ? " side-open" : ""}${sideCollapsed ? " side-collapsed" : ""}`}>
         <aside className="side" aria-label="Navegação da administração">
           <a className="side__brand" href="#admin" aria-label="CIEQ, Administração">
-            <img src="assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272" />
+            <img src="/assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272" />
             <span>Administração</span>
           </a>
           <nav className="side__nav">

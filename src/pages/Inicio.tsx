@@ -12,19 +12,19 @@ import { HorsesSource } from "../components/HorsesSource";
 interface Produto { id?: string; n?: string; nome: string; tag: string; sub?: string; img?: string; href: string; txt: string; itens: string[]; publico: string }
 
 const PRODUTOS: (Produto & { id: string; n: string })[] = [
-  { id: "data", n: "Produto 1", nome: "CIEQ Data", tag: "Free", sub: "acesso gratuito", img: "assets/img/hero/campo-2.webp", href: "#data",
+  { id: "data", n: "Produto 1", nome: "CIEQ Data", tag: "Free", sub: "acesso gratuito", img: "/assets/img/hero/campo-2.webp", href: "#data",
     txt: "Sistema gratuito de dados da equideocultura, com dashboards executivos e os últimos dois anos de cada indicador.",
     itens: ["Indicadores públicos dos últimos 2 anos", "Indicadores exclusivos, como o Índice de Custo do Cavalo", "Notícias, calendário, glossário e biblioteca", "Objetivo: audiência, autoridade, leads e confiança"],
     publico: "Profissionais, estudantes, empresas, associações, imprensa e investidores." },
-  { id: "pro", n: "Produto 2", nome: "Plataforma PRO", tag: "PRO", sub: "assinatura", img: "assets/img/hero/turfe.webp", href: "#pro",
+  { id: "pro", n: "Produto 2", nome: "Plataforma PRO", tag: "PRO", sub: "assinatura", img: "/assets/img/hero/turfe.webp", href: "#pro",
     txt: "Dashboard premium com todos os indicadores e anos, filtros, comparações, alertas e exportação.",
     itens: ["Séries históricas completas", "Comparação entre estados e municípios", "Painéis por segmento e personalizados", "Excel, PDF e API"],
     publico: "Empresas, associações, bancos, seguradoras e investidores." },
-  { id: "pesquisa", n: "Produto 3", nome: "CIEQ Pesquisa", tag: "Projeto", sub: "sob contratação", img: "assets/img/hero/apartacao.webp", href: "#pesquisa",
+  { id: "pesquisa", n: "Produto 3", nome: "CIEQ Pesquisa", tag: "Projeto", sub: "sob contratação", img: "/assets/img/hero/apartacao.webp", href: "#pesquisa",
     txt: "Pesquisa aplicada sob medida, do plano metodológico aos relatórios e dashboards.",
     itens: ["Plano metodológico", "Questionários, roteiros e protocolos", "Coleta online, em campo e em bases", "Relatório, reunião executiva e palestra"],
     publico: "Associações, federações, indústria e governo." },
-  { id: "intelligence", n: "Produto 4", nome: "CIEQ Intelligence", tag: "Índices", sub: "inteligência", img: "assets/img/foto/lida-1.webp", href: "#intelligence",
+  { id: "intelligence", n: "Produto 4", nome: "CIEQ Intelligence", tag: "Índices", sub: "inteligência", img: "/assets/img/foto/lida-1.webp", href: "#intelligence",
     txt: "Índices próprios que respondem perguntas de negócio, mais índices sob demanda e de parceiros.",
     itens: ["Índice de Custo do Cavalo", "Valor, esporte, sanidade e genética", "Índice sob demanda", "Índices privados: Horse e MF"],
     publico: "Quem precisa precificar, investir ou planejar." },
@@ -108,12 +108,12 @@ function Ecossistema() {
 }
 
 const ATALHOS: [string, string, string, string][] = [
-  ["#rebanho", "assets/img/hero/campo-1.webp", "Rebanho por município", "IBGE, 1974 a 2025"],
-  ["#icc", "assets/img/cadeia-ferrageamento.webp", "Custo do Cavalo", "ICC mensal"],
-  ["#pro", "assets/img/hero/turfe.webp", "Comparar estados", "Plataforma PRO"],
-  ["#intelligence", "assets/img/foto/lida-1.webp", "Índices CIEQ", "Inteligência"],
-  ["#pesquisa", "assets/img/hero/apartacao.webp", "CIEQ Pesquisa", "Por projeto"],
-  ["#educacao", "assets/img/hero/adestramento.webp", "Cursos e Rally", "Educação"],
+  ["#rebanho", "/assets/img/hero/campo-1.webp", "Rebanho por município", "IBGE, 1974 a 2025"],
+  ["#icc", "/assets/img/cadeia-ferrageamento.webp", "Custo do Cavalo", "ICC mensal"],
+  ["#pro", "/assets/img/hero/turfe.webp", "Comparar estados", "Plataforma PRO"],
+  ["#intelligence", "/assets/img/foto/lida-1.webp", "Índices CIEQ", "Inteligência"],
+  ["#pesquisa", "/assets/img/hero/apartacao.webp", "CIEQ Pesquisa", "Por projeto"],
+  ["#educacao", "/assets/img/hero/adestramento.webp", "Cursos e Rally", "Educação"],
 ];
 
 export function Inicio() {
@@ -123,7 +123,7 @@ export function Inicio() {
   const hits = st.alertas.filter((a) => { const i = byId(a.id); return i && Math.abs(delta(i.serie)) >= a.lim; }).length;
   return (
     <Page id="inicio" group="CIEQ" title="Visão geral">
-      <PageHeader img="assets/img/foto/hero-1.webp" title="Toda a economia do cavalo, em dados para decidir."
+      <PageHeader img="/assets/img/foto/hero-1.webp" title="Toda a economia do cavalo, em dados para decidir."
         desc="Bases públicas, pesquisa de campo e índices próprios do CIEQ num só lugar. Comece pelo painel ou escolha um módulo no menu."
         actions={<><a className="btn btn--primary" href="#data"><span>Abrir painel executivo</span></a><a className="btn btn--glass" href="#rebanho"><span>Rebanho por município</span></a></>} />
       <div className="kpis">

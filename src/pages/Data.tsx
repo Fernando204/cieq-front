@@ -13,7 +13,7 @@ export function Data() {
   useReveal();
   return (
     <Page id="data" group="CIEQ Data" title="Painel executivo">
-      <PageHeader img="assets/img/hero/campo-2.webp" title="Painel executivo"
+      <PageHeader img="/assets/img/hero/campo-2.webp" title="Painel executivo"
         desc="Os números principais do setor em 2025, com a linha do tempo de cada um. No acesso gratuito, as séries mostram 2024 e 2025."
         actions={<a className="btn btn--glass" href="#indicadores"><span>Ver todos os indicadores</span></a>} />
       <div className="kpis">{["rebanho", "municipios", "gta", "comex"].map((id) => <Kpi key={id} ind={byId(id)} lf={lf} />)}</div>

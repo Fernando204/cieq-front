@@ -46,7 +46,7 @@ export function Sidebar({ page }: { page: string }) {
   return (
     <aside className="side" aria-label="Navegação principal">
       <a className="side__brand" href="#inicio" aria-label="CIEQ, Plataforma de Inteligência. Visão geral">
-        <img src="assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272" />
+        <img src="/assets/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272" />
         <span>Plataforma de<br />Inteligência</span>
       </a>
       <nav className="side__nav">

@@ -1,15 +1,457 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plataforma CIEQ</title>
-<meta name="description" content="Protótipo da plataforma de inteligência do CIEQ: CIEQ Data, Plataforma PRO, índices, pesquisa e educação.">
-<meta name="theme-color" content="#061528">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CIEQ – CIEQ Brasil</title>
+  <meta name="description" content="A primeira infraestrutura de integração de dados e geração de inteligência da equideocultura brasileira.">
+  <meta name="theme-color" content="#081d34">
+  <link rel="icon" href="site/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="site/img/foto/hero.webp" as="image">
+  <link rel="stylesheet" href="site/css/cieq.css">
+  <script>
+    (function (d) {
+      d.documentElement.classList.add("js");
+      // Aberto direto do computador (file://), o navegador bloqueia arquivos de fonte: usa a versão embutida.
+      var e;
+      if (location.protocol === "file:") { e = d.createElement("script"); e.src = "site/js/fontes-locais.js"; }
+      else { e = d.createElement("link"); e.rel = "stylesheet"; e.href = "site/css/fontes.css"; }
+      d.head.appendChild(e);
+    })(document);
+  </script>
+  <noscript><link rel="stylesheet" href="site/css/fontes.css"></noscript>
 </head>
 <body>
-<div id="root"></div>
-<script type="module" src="/src/main.tsx"></script>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="curtain" aria-hidden="true" data-curtain>
+    <img src="site/img/logos/cieq-brasil.png" alt="" width="538" height="272">
+    <span class="curtain__bar"><span></span></span>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+  <!-- ============ MENU ============ -->
+  <header class="topbar" data-topbar>
+    <div class="wrap topbar__inner">
+      <a class="topbar__brand" href="#home" aria-label="CIEQ Brasil, início">
+        <img class="topbar__logo topbar__logo--navy" src="site/img/logos/cieq-brasil-navy.png" alt="CIEQ Brasil" width="538" height="272">
+        <img class="topbar__logo topbar__logo--white" src="site/img/logos/cieq-brasil.png" alt="" width="538" height="272">
+      </a>
+      <nav class="topnav" aria-label="Seções">
+        <a href="#home" class="roll"><span data-t="O CIEQ">O CIEQ</span></a>
+        <a href="#setor" class="roll"><span data-t="Setor">Setor</span></a>
+        <a href="#inteligencia" class="roll"><span data-t="Inteligência">Inteligência</span></a>
+        <a href="#pilares" class="roll"><span data-t="Pilares">Pilares</span></a>
+        <a href="#governanca" class="roll"><span data-t="Governança">Governança</span></a>
+        <a href="#impacto" class="roll"><span data-t="Impacto">Impacto</span></a>
+        <a href="#parceiros" class="roll"><span data-t="Parceiros">Parceiros</span></a>
+      </nav>
+      <button class="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-burger>
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mmenu" id="menu-movel" hidden data-mmenu>
+    <nav aria-label="Seções">
+      <a href="#home">O CIEQ</a>
+      <a href="#setor">Setor</a>
+      <a href="#inteligencia">Inteligência</a>
+      <a href="#pilares">Pilares</a>
+      <a href="#governanca">Governança</a>
+      <a href="#impacto">Impacto</a>
+      <a href="#parceiros">Parceiros</a>
+    </nav>
+    <div class="mmenu__social">
+      <a href="https://www.linkedin.com/in/cieq-brasil-07782b41b/" target="_blank" rel="noopener" aria-label="Linkedin"><svg viewBox="0 0 24 24"><use href="#ic-linkedin"/></svg></a>
+      <a href="https://wa.me/5515996957440" target="_blank" rel="noopener" aria-label="Whatsapp"><svg viewBox="0 0 24 24"><use href="#ic-whatsapp"/></svg></a>
+      <a href="https://www.instagram.com/cieqbrasil" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><use href="#ic-instagram"/></svg></a>
+    </div>
+  </div>
+
+  <main id="conteudo">
+
+    <!-- ============ 1 · ABERTURA ============
+         Foto em tela cheia (Still/Form): ao rolar, a câmera sobe para a névoa. -->
+    <section class="hero" id="home" aria-labelledby="hero-title" data-hero>
+      <div class="hero__stage" data-hero-stage>
+        <div class="hero__media" data-hero-media>
+          <img class="hero__photo" src="site/img/foto/hero.webp" alt="" width="2800" height="1400" fetchpriority="high" data-hero-photo>
+        </div>
+        <div class="hero__fog" aria-hidden="true" data-fog><span></span><span></span></div>
+
+        <div class="wrap hero__content" data-hero-content>
+          <div class="sig" data-tilt-soft>
+            <div class="sig__cieq"><img src="site/img/logos/cieq-brasil-navy.png" alt="CIEQ Brasil" width="538" height="272"></div>
+            <span class="sig__rule" aria-hidden="true"></span>
+            <div class="sig__esalq">
+              <p class="sig__label">Parceria Técnico-Científica</p>
+              <img src="site/img/logos/esalq-oficial-cor.png" alt="ESALQ" width="600" height="210">
+            </div>
+          </div>
+
+          <div class="hero__copy">
+            <h1 id="hero-title" class="hero__title vf" data-split>A primeira infraestrutura de integração de dados e geração de inteligência da equideocultura brasileira<span class="dot">.</span></h1>
+            <div class="hero__side">
+              <p class="hero__lede reveal">Conectando dados, gestão, certificação e&nbsp;inteligência econômica para transformar decisões&nbsp;em resultados.</p>
+              <div class="hero__actions reveal">
+                <a class="btn btn--primary btn--pulse" href="#pilares" data-magnetic><span>Conheça o ecossistema</span><svg class="i" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a>
+                <a class="btn btn--ghost" href="https://wa.me/5515996957440" target="_blank" rel="noopener" data-magnetic><span>Seja um parceiro estratégico</span><svg class="i" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a>
+                <a class="btn btn--line" href="#" data-plataforma data-magnetic><span>Plataforma de dados</span><svg class="i" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a>
+              </div>
+              <div class="hero__more reveal">
+                <a class="btn btn--chip" href="https://claude.ai/artifact/7SzS4Cg4mBMGb2qhRgELuP" target="_blank" rel="noopener" data-rally data-magnetic><span class="btn__lead"><svg viewBox="0 0 24 24"><use href="#ic-flag"/></svg></span><span>Rally Equestre</span><svg class="i" viewBox="0 0 24 24"><use href="#ic-external"/></svg></a>
+                <a class="btn btn--chip" href="https://claude.ai/artifact/75bKj6CeWhATekGmR39GWX" target="_blank" rel="noopener" data-pesquisa data-magnetic><span class="btn__lead"><svg viewBox="0 0 24 24"><use href="#ic-search"/></svg></span><span>CIEQ Pesquisa</span><svg class="i" viewBox="0 0 24 24"><use href="#ic-external"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ecossistema: faixa de rótulos sobre a foto (Still/Form) -->
+        <div class="hero__strip" data-hero-strip>
+          <ul class="wrap eco-strip reveal">
+            <li><svg viewBox="0 0 24 24"><use href="#ic-landmark"/></svg><span>Governo</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-handshake"/></svg><span>Associações</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-bank"/></svg><span>Bancos e seguradoras</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-users"/></svg><span>Profissionais</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-plane"/></svg><span>Empresas de transporte aéreo</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-factory"/></svg><span>Indústria</span></li>
+            <li><svg viewBox="0 0 24 24"><use href="#ic-horse"/></svg><span>Haras e centros equestres</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2 · O SETOR ============ -->
+    <section class="sheet sector topo topo--dark" id="setor" aria-labelledby="setor-title" data-sheet>
+      <span id="cieq" class="anchor-alias" aria-hidden="true"></span>
+      <div class="wrap">
+        <header class="sector__head">
+          <h2 id="setor-title" class="h-xl vf" data-split>O SETOR MOVIMENTA BILHÕES.</h2>
+          <p class="h-sub reveal">MAS AINDA OPERA COM INFORMAÇÕES FRAGMENTADAS.</p>
+        </header>
+
+        <!-- Números do Estudo do Complexo do Agronegócio do Cavalo 2026 (releitura do bloco de estudo da Spectup) -->
+        <div class="study reveal" data-study>
+          <div class="study__stack" aria-hidden="true" data-stack>
+            <img class="study__page study__page--3" src="site/img/estudo-pag-2.webp" alt="" width="1200" height="801" loading="lazy">
+            <img class="study__page study__page--2" src="site/img/estudo-pag-1.webp" alt="" width="1200" height="800" loading="lazy">
+            <img class="study__page study__page--1" src="site/img/estudo-capa-2026.webp" alt="" width="882" height="1248" loading="lazy">
+            <span class="study__chip"><svg viewBox="0 0 24 24"><use href="#ic-book"/></svg></span>
+          </div>
+          <div class="study__stats">
+            <article class="stat">
+              <p class="stat__num"><span class="stat__pre">+R$</span><span data-count="61.2" data-dec="1">0</span></p>
+              <div class="stat__txt"><span class="stat__ic"><svg viewBox="0 0 24 24"><use href="#ic-dollar"/></svg></span><p class="stat__title">Bilhões</p><p class="stat__cap">movimentos anualmente</p></div>
+            </article>
+            <article class="stat">
+              <p class="stat__num"><span class="stat__pre">+</span><span data-count="1.88" data-dec="2">0</span></p>
+              <div class="stat__txt"><span class="stat__ic"><svg viewBox="0 0 24 24"><use href="#ic-users"/></svg></span><p class="stat__title">Milhão</p><p class="stat__cap">de empregos gerados</p></div>
+            </article>
+            <article class="stat">
+              <p class="stat__num"><span data-count="3">0</span><span class="stat__pre stat__pre--ord">º</span></p>
+              <div class="stat__txt"><span class="stat__ic"><svg viewBox="0 0 24 24"><use href="#ic-horse"/></svg></span><p class="stat__title">UM DOS MAIORES</p><p class="stat__cap">rebanhos equinos do mundo</p></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="frags">
+          <article class="frag reveal" data-frag><canvas data-field="scatter" aria-hidden="true"></canvas><div class="frag__top"><span class="frag__n">01</span><span class="frag__live" aria-hidden="true"></span></div><h3>Dados <br>espalhados</h3></article>
+          <article class="frag reveal" data-frag><canvas data-field="links" aria-hidden="true"></canvas><div class="frag__top"><span class="frag__n">02</span><span class="frag__live" aria-hidden="true"></span></div><h3>Informações desconectadas</h3></article>
+          <article class="frag reveal" data-frag><canvas data-field="noise" aria-hidden="true"></canvas><div class="frag__top"><span class="frag__n">03</span><span class="frag__live" aria-hidden="true"></span></div><h3>Falta de <br>padronização</h3></article>
+          <article class="frag reveal" data-frag><canvas data-field="rain" aria-hidden="true"></canvas><div class="frag__top"><span class="frag__n">04</span><span class="frag__live" aria-hidden="true"></span></div><h3>Baixa inteligência econômica</h3></article>
+        </div>
+
+        <p class="manifesto vf" data-scrub><span class="m-line m-line--out">EXISTE DADOS</span> <span class="m-line">FALTAVA INTELIGÊNCIA</span> <strong>CIEQ</strong></p>
+      </div>
+    </section>
+
+    <!-- ============ 3 · INTELIGÊNCIA (percurso fixado, 01 de 06) ============ -->
+    <section class="journey topo topo--light" id="inteligencia" aria-labelledby="int-title" data-journey>
+      <div class="journey__sticky">
+        <div class="wrap journey__inner">
+          <header class="journey__head">
+            <h2 id="int-title" class="h-xl vf" data-split>COMO TRANSFORMAR <br> DADOS EM VALOR</h2>
+            <p class="journey__count" aria-hidden="true"><b data-jnum>01</b><span>/ 06</span></p>
+          </header>
+
+          <ol class="steps" data-steps>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-table"/></svg></span><h3>Dados</h3></li>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-bars"/></svg></span><h3>Informação</h3></li>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-target"/></svg></span><h3>Conhecimento</h3></li>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-brain"/></svg></span><h3>Inteligência</h3></li>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-bulb"/></svg></span><h3>Decisão</h3></li>
+            <li class="step"><span class="step__ic"><svg viewBox="0 0 24 24"><use href="#ic-growth"/></svg></span><h3>Desenvolvimento Setorial</h3></li>
+          </ol>
+          <div class="journey__rail" aria-hidden="true"><span data-jbar></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4 · PILARES: as quatro peças se juntam num só ecossistema ============ -->
+    <section class="dark pillars topo topo--dark" id="pilares" aria-labelledby="pil-title" data-assemble>
+      <div class="pillars__sticky">
+        <div class="wrap">
+          <header class="center-head pillars__head">
+            <h2 id="pil-title" class="h-xl vf" data-split>A INFRAESTRUTURA CIEQ</h2>
+            <p class="h-sub reveal">Quatro pilares que formam um ecossistema integrado.</p>
+          </header>
+
+          <div class="quad" data-quad>
+            <article class="tile tile--a" data-tile>
+              <div class="tile__bg"><img src="site/img/foto/pil-gestao.webp" alt="" width="1400" height="933" loading="lazy"></div>
+              <div class="tile__body">
+                <div class="tile__head"><svg class="tile__ic" viewBox="0 0 24 24"><use href="#ic-trend"/></svg><h3>Gestão</h3></div>
+                <ul><li>Controle sanitário</li><li>Gestão financeira</li><li>Gestão reprodutiva</li><li>Gestão zootécnica</li></ul>
+              </div>
+            </article>
+            <article class="tile tile--b" data-tile>
+              <div class="tile__bg"><img src="site/img/foto/pil-inteligencia.webp" alt="" width="1400" height="1008" loading="lazy"></div>
+              <div class="tile__body">
+                <div class="tile__head"><svg class="tile__ic" viewBox="0 0 24 24"><use href="#ic-bulb"/></svg><h3>Inteligência</h3></div>
+                <ul><li>Analytics</li><li>Indicadores</li><li>Dashboards</li><li>Benchmarks</li><li>Inteligência econômica</li></ul>
+              </div>
+            </article>
+            <article class="tile tile--c" data-tile>
+              <div class="tile__bg"><img src="site/img/foto/pil-certificacao.webp" alt="" width="1400" height="1120" loading="lazy"></div>
+              <div class="tile__body">
+                <div class="tile__head"><svg class="tile__ic" viewBox="0 0 24 24"><use href="#ic-clipcheck"/></svg><h3>Certificação</h3></div>
+                <ul><li>Governança</li><li>Auditoria</li><li>Rastreabilidade</li><li>Credibilidade</li></ul>
+              </div>
+            </article>
+            <article class="tile tile--d" data-tile>
+              <div class="tile__bg"><img src="site/img/foto/pil-pesquisa.webp" alt="" width="1400" height="910" loading="lazy"></div>
+              <div class="tile__body">
+                <div class="tile__head"><svg class="tile__ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg><h3>Pesquisa</h3></div>
+                <ul><li>Pesquisa científica</li><li>Estudos técnicos</li><li>Produção de conhecimento</li><li>Inovação aplicada</li></ul>
+              </div>
+            </article>
+            <div class="core" aria-hidden="true" data-core>
+              <span class="core__ticks"></span><span class="core__ring core__ring--1"></span><span class="core__ring core__ring--2"></span><span class="core__glow"></span>
+              <span class="core__logo"><img src="site/img/logos/cieq-brasil.png" alt="" width="538" height="272"></span>
+            </div>
+            <svg class="quad__wires" aria-hidden="true" data-quadwires></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5 · GOVERNANÇA E PARCEIROS (cards fixos com recorte, releitura da grade de capacetes do Lando Norris) ============ -->
+    <section class="gov topo topo--light" id="governanca" aria-labelledby="gov-title">
+      <div class="wrap">
+        <header class="center-head gov__head">
+          <h2 id="gov-title" class="h-xl vf" data-split>GOVERNANÇA E PARCEIROS</h2>
+          <p class="h-sub reveal">Uma rede de instituições que constrói o futuro do setor</p>
+        </header>
+      </div>
+      <div class="wrap gov__wrap">
+        <ul class="gcards" data-gcards>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip style="--op: 62% 50%"><img src="site/img/foto/par-universidades.webp" alt="" width="960" height="719" loading="lazy"></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-landmark"/></svg></span><div class="nf__label gcard__label"><h3>Universidades e Institutos</h3><i>01 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip><img src="site/img/foto/par-profissionais.webp" alt="" width="1000" height="1500" loading="lazy"></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-user"/></svg></span><div class="nf__label gcard__label"><h3>Profissionais e Pesquisadores</h3><i>02 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip><img src="site/img/foto/par-empresas.webp" alt="" width="1000" height="667" loading="lazy"></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-laptop"/></svg></span><div class="nf__label gcard__label"><h3>Empresas e Tecnologia</h3><i>03 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip><img src="site/img/foto/par-entidades.webp" alt="" width="960" height="637" loading="lazy"><small class="gcard__credit">Foto: Senado Federal · CC BY 2.0</small></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-cog"/></svg></span><div class="nf__label gcard__label"><h3>Entidades Públicas e Privadas</h3><i>04 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip style="--op: 46% 50%"><img src="site/img/foto/par-financeiras.webp" alt="" width="960" height="648" loading="lazy"><small class="gcard__credit">Foto: Senado Federal · CC BY 2.0</small></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-bank"/></svg></span><div class="nf__label gcard__label"><h3>Instituições Financeiras</h3><i>05 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip><img src="site/img/foto/par-associacoes.webp" alt="" width="1000" height="667" loading="lazy"></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-star"/></svg></span><div class="nf__label gcard__label"><h3>Associações e Entidades</h3><i>06 / 07</i></div></li>
+        <li class="gcard reveal" data-frame><svg class="nf" aria-hidden="true"><path/></svg><figure class="gcard__media" data-clip><img src="site/img/foto/par-haras.webp" alt="" width="1000" height="471" loading="lazy"></figure><span class="gcard__ic"><svg viewBox="0 0 24 24"><use href="#ic-horse"/></svg></span><div class="nf__label gcard__label"><h3>Haras e Centros Equestres</h3><i>07 / 07</i></div></li>
+        <li class="gcard gcard--hub reveal" data-frame aria-hidden="true"><svg class="nf"><path/></svg><div class="gcard__hub"><span class="gcard__ring"></span><span class="gcard__ring gcard__ring--2"></span><img src="site/img/logos/cieq-brasil.png" alt="" width="538" height="272" loading="lazy"></div></li>
+        </ul>
+        <div class="gov__hint" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-drag"/></svg><span class="gov__track"><span data-gtrack></span></span></div>
+      </div>
+    </section>
+
+    <!-- ============ 6 · DIFERENCIAIS ============ -->
+    <section class="dark edges topo topo--dark" id="industria" aria-labelledby="dif-title" data-edges>
+      <div class="wrap">
+        <header class="split-head">
+          <h2 id="dif-title" class="h-xl vf" data-split>DIFERENCIAIS ESTRATÉGICOS</h2>
+        </header>
+        <ul class="rows">
+          <li class="row reveal"><span class="row__n">01</span><span class="row__ic"><svg viewBox="0 0 24 24"><use href="#ic-horse"/></svg></span><h3>MERCADO ESPECIALIZADO</h3><p>100% equideocultura</p><img class="row__thumb" src="site/img/foto/dif-1.webp" alt="" width="1000" height="666" loading="lazy"></li>
+          <li class="row reveal"><span class="row__n">02</span><span class="row__ic"><svg viewBox="0 0 24 24"><use href="#ic-landmark"/></svg></span><h3>GOVERNANÇA E COMPLIANCE</h3><p>Transparência, ética e segurança</p><img class="row__thumb" src="site/img/foto/dif-2.webp" alt="" width="1000" height="1333" loading="lazy"></li>
+          <li class="row reveal"><span class="row__n">03</span><span class="row__ic"><svg viewBox="0 0 24 24"><use href="#ic-pie"/></svg></span><h3>PESQUISA DE MERCADO</h3><p>Conectamos ciência, prática e inovação</p><img class="row__thumb" src="site/img/foto/dif-3.webp" alt="" width="1000" height="712" loading="lazy"></li>
+          <li class="row reveal"><span class="row__n">04</span><span class="row__ic"><svg viewBox="0 0 24 24"><use href="#ic-trend"/></svg></span><h3>MÉTRICAS E INDICADORES</h3><p>Dados reais, atualizados e estratégicos</p><img class="row__thumb" src="site/img/foto/dif-4.webp" alt="" width="1000" height="667" loading="lazy"></li>
+          <li class="row reveal"><span class="row__n">05</span><span class="row__ic"><svg viewBox="0 0 24 24"><use href="#ic-badge"/></svg></span><h3>PALESTRAS, TREINAMENTOS E CERTIFICAÇÕES</h3><p>Educação, credibilidade e confiança para o mercado</p><img class="row__thumb" src="site/img/foto/dif-5.webp" alt="" width="1000" height="667" loading="lazy"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 7 · IMPACTO (fundo branco) ============ -->
+    <section class="impact topo topo--light" id="impacto" aria-labelledby="imp-title" data-impact>
+      <div class="impact__mask">
+        <h2 id="imp-title" class="impact__title" data-masktitle>IMPACTO GERADO</h2>
+      </div>
+      <div class="wrap">
+        <div class="icards">
+          <article class="icard reveal" data-glow>
+            <figure class="icard__img"><img src="site/img/foto/imp-economico.webp" alt="" width="1000" height="668" loading="lazy"><span class="icard__ic"><svg viewBox="0 0 24 24"><use href="#ic-cog"/></svg></span></figure>
+            <h3>IMPACTO ECONÔMICO</h3>
+            <p>Mais produtividade, crédito, seguro e competitividade</p>
+            <div class="icard__foot"><svg viewBox="0 0 24 24"><use href="#ic-dollar"/></svg><span>+ VALOR PARA O SETOR</span></div>
+          </article>
+          <article class="icard reveal" data-glow>
+            <figure class="icard__img"><img src="site/img/foto/imp-cientifico.webp" alt="" width="1000" height="667" loading="lazy"><span class="icard__ic"><svg viewBox="0 0 24 24"><use href="#ic-atom"/></svg></span></figure>
+            <h3>IMPACTO CIENTÍFICO</h3>
+            <p>Produção de conhecimento, pesquisa e inovação</p>
+            <div class="icard__foot"><svg viewBox="0 0 24 24"><use href="#ic-brain"/></svg><span>+ CIÊNCIA APLICADA</span></div>
+          </article>
+          <article class="icard reveal" data-glow>
+            <figure class="icard__img"><img src="site/img/foto/imp-social.webp" alt="" width="1000" height="667" loading="lazy"><span class="icard__ic"><svg viewBox="0 0 24 24"><use href="#ic-users"/></svg></span></figure>
+            <h3>IMPACTO SOCIAL</h3>
+            <p>Geração de empregos, renda e oportunidade</p>
+            <div class="icard__foot"><svg viewBox="0 0 24 24"><use href="#ic-user"/></svg><span>+ DESENVOLVIMENTO PARA PESSOAS</span></div>
+          </article>
+          <article class="icard reveal" data-glow>
+            <figure class="icard__img"><img src="site/img/foto/imp-institucional.webp" alt="" width="1000" height="750" loading="lazy"><span class="icard__ic"><svg viewBox="0 0 24 24"><use href="#ic-landmark"/></svg></span></figure>
+            <h3>IMPACTO INSTITUCIONAL</h3>
+            <p>Instituições mais fortes, políticas mais assertivas</p>
+            <div class="icard__foot"><svg viewBox="0 0 24 24"><use href="#ic-pillar"/></svg><span>+ GOVERNANÇA E TRANSPARÊNCIA</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8 · PARCEIROS ============ -->
+    <section class="partners topo topo--light" id="parceiros" aria-labelledby="par-title">
+      <div class="wrap">
+        <header class="center-head partners__head">
+          <h2 id="par-title" class="h-xl vf" data-split>PARCEIROS</h2>
+        </header>
+        <ul class="plogos">
+          <li class="reveal"><a class="plogo" href="https://www.horsecontrol.com.br/" target="_blank" rel="noopener" aria-label="Horse Control: Gestão e tecnologia para o mercado equestre (abre o site em nova aba)" data-frame><svg class="nf" aria-hidden="true"><path/></svg><span class="plogo__mark"><img src="site/img/parceiros/horse-control.webp" alt="" width="300" height="288" loading="lazy"></span><span class="plogo__slogan">Gestão e tecnologia para o mercado equestre</span><span class="nf__label plogo__go"><svg viewBox="0 0 24 24"><use href="#ic-globe"/></svg><span>horsecontrol.com.br</span><svg class="plogo__arrow" viewBox="0 0 24 24"><use href="#ic-external"/></svg></span></a></li>
+          <li class="reveal"><a class="plogo" href="https://www.instagram.com/universidadeequus" target="_blank" rel="noopener" aria-label="Universidade Equus (UniEquus) no Instagram (abre em nova aba)" data-frame><svg class="nf" aria-hidden="true"><path/></svg><span class="plogo__mark"><img src="site/img/parceiros/uniequus.webp" alt="" width="600" height="600" loading="lazy"></span><span class="nf__label plogo__go"><svg viewBox="0 0 24 24"><use href="#ic-instagram"/></svg><span>@universidadeequus</span><svg class="plogo__arrow" viewBox="0 0 24 24"><use href="#ic-external"/></svg></span></a></li>
+          <li class="reveal"><a class="plogo" href="https://www.abreoficial.org/" target="_blank" rel="noopener" aria-label="ABRE (abre o site em nova aba)" data-frame><svg class="nf" aria-hidden="true"><path/></svg><span class="plogo__mark"><img src="site/img/parceiros/abre.webp" alt="" width="600" height="600" loading="lazy"></span><span class="nf__label plogo__go"><svg viewBox="0 0 24 24"><use href="#ic-globe"/></svg><span>abreoficial.org</span><svg class="plogo__arrow" viewBox="0 0 24 24"><use href="#ic-external"/></svg></span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 9 · FECHAMENTO: globo realista (WebGL, imagens NASA Blue Marble e Black Marble) ============ -->
+    <section class="closing" id="empresas" aria-labelledby="fim-title">
+      <div class="earth" data-earth aria-hidden="true">
+        <canvas class="earth__gl"></canvas>
+        <canvas class="earth__fx"></canvas>
+      </div>
+      <div class="wrap closing__inner">
+        <h2 id="fim-title" class="closing__title vf" data-scrub>Construindo a principal infraestrutura de inteligência da equideocultura da América Latina.</h2>
+        <p class="closing__lede reveal">O futuro da&nbsp;equideocultura será guiado por dados,&nbsp;inteligência, ciência,&nbsp;governança e&nbsp;colaboração.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ RODAPÉ ============ -->
+  <footer class="footer topo topo--dark">
+    <div class="wrap">
+      <div class="footer__top">
+        <a class="footer__brand" href="#home" aria-label="CIEQ Brasil, início"><img src="site/img/logos/cieq-brasil.png" alt="CIEQ Brasil" width="538" height="272"></a>
+        <div class="footer__cols">
+          <div class="fcol">
+            <h3>INSTITUCIONAL</h3>
+            <ul>
+              <li><a href="#home">Sobre o CIEQ</a></li>
+              <li><a href="#setor">O setor</a></li>
+              <li><a href="#inteligencia">Inteligência</a></li>
+              <li><a href="#pilares">Pilares</a></li>
+              <li><a href="#governanca">Governança</a></li>
+              <li><a href="#impacto">Impacto</a></li>
+              <li><a href="#parceiros">Parceiros</a></li>
+            </ul>
+          </div>
+          <div class="fcol">
+            <h3>INTELIGÊNCIA</h3>
+            <ul>
+              <li><a href="#pilares">Gestão</a></li>
+              <li><a href="#pilares">Inteligência</a></li>
+              <li><a href="#pilares">Certificação</a></li>
+              <li><a href="#pilares">Pesquisa</a></li>
+            </ul>
+          </div>
+          <div class="fcol">
+            <h3>TRANSPARÊNCIA</h3>
+            <ul>
+              <li><span>Relatórios</span></li>
+              <li><span>Indicadores</span></li>
+              <li><span>Publicações</span></li>
+              <li><span>Dados Abertos</span></li>
+            </ul>
+          </div>
+          <div class="fcol">
+            <h3>POLÍTICAS</h3>
+            <ul>
+              <li><span>LGPD</span></li>
+              <li><span>Política de Privacidade</span></li>
+              <li><span>Termos de Uso</span></li>
+              <li><span>Compliance</span></li>
+            </ul>
+          </div>
+          <div class="fcol">
+            <h3>CONTATO</h3>
+            <ul>
+              <li><a href="mailto:cieqbr@gmail.com">cieqbr@gmail.com</a></li>
+              <li><a href="https://wa.me/5515996957440" target="_blank" rel="noopener">+ 55 (15) 99695-7440</a></li>
+              <li><span>Piracicaba - SP - Brasil</span></li>
+            </ul>
+            <div class="social">
+              <a href="https://www.linkedin.com/in/cieq-brasil-07782b41b/" target="_blank" rel="noopener" aria-label="Linkedin" data-magnetic><svg viewBox="0 0 24 24"><use href="#ic-linkedin"/></svg></a>
+              <a href="https://wa.me/5515996957440" target="_blank" rel="noopener" aria-label="Whatsapp" data-magnetic><svg viewBox="0 0 24 24"><use href="#ic-whatsapp"/></svg></a>
+              <a href="https://www.instagram.com/cieqbrasil" target="_blank" rel="noopener" aria-label="Instagram" data-magnetic><svg viewBox="0 0 24 24"><use href="#ic-instagram"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer__sig" aria-hidden="true">
+        <img class="footer__cieq" src="site/img/logos/cieq-brasil.png" alt="" width="538" height="272">
+        <span class="footer__rule"></span>
+        <div class="footer__esalq">
+          <p class="sig__label">Parceria Técnico-Científica</p>
+          <img src="site/img/logos/esalq-oficial-escuro.png" alt="" width="600" height="210">
+        </div>
+      </div>
+      <p class="footer__legal">@ 2026 CIEQ. Centro de Inteligência, Gestão e Certificação da Equideocultora. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <a class="totop" href="#home" aria-label="Voltar ao topo" data-totop><svg viewBox="0 0 24 24"><use href="#ic-up"/></svg></a>
+
+<!-- ============ ÍCONES ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-drag" viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-landmark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 10h16M12 3l9 5H3l9-5zM6 10v8M10 10v8M14 10v8M18 10v8"/></g></symbol>
+      <symbol id="ic-pillar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M6 4c0 2 1 3 2 3h8c1 0 2-1 2-3M8 7v12M12 7v12M16 7v12M5 19h14M4 21h16"/></g></symbol>
+      <symbol id="ic-handshake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11l4-4 4 2 3-2 3 1 6 3"/><path d="M6 7l-4 4 6 6c1 1 2 1 3 0l1-1 1 1c1 1 2 1 3 0l4-4"/><path d="M10 9l-2 3c1 1 2 1 3 0l2-2"/></g></symbol>
+      <symbol id="ic-bank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.6"/><path d="M6 10v.01M18 16v.01M7 4h10"/></g></symbol>
+      <symbol id="ic-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.4c2.4 0 4.2 1.6 4.6 4.6"/></g></symbol>
+      <symbol id="ic-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-6.8 8-6.8s7.2 2.4 8 6.8"/></g></symbol>
+      <symbol id="ic-plane" viewBox="0 0 24 24"><path d="M10.5 20.5l1.5-6-5 2-1.5-1.5 6.5-5L13 3.5c.3-1 1.7-1 2 0l1 6.5 5 3v2l-5.5-1.5-1 6.5-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-factory" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17H3z"/><path d="M7 17h2M12 17h2M17 17h1"/></g></symbol>
+      <symbol id="ic-horse" viewBox="0 0 240 240"><path fill="currentColor" fill-rule="evenodd" d="M93.6 232.8C81.5 214.3 81.5 190 93.5 161.6C94.3 159.8 94 159.8 90.4 162C83.1 166.4 80 169.2 79.4 171.9C77.5 181 73 186 64.8 188.5C55.1 191.3 46 190 41.3 184.9C39.8 183.3 36.8 181.5 34.8 181C29.5 179.5 25.4 175 24 168.8C23.3 166 21.8 162.1 20.7 160.2C16.7 153.4 17.7 148.7 25.9 136.1C29.8 130 35.4 120.3 38.1 114.5C43.1 104.1 43.2 103.9 42.9 95.2C42.7 90.4 43 85.8 43.5 84.9C44.1 84.1 46.6 80.5 49.1 76.9C52.2 72.6 53.9 69.1 54.3 66.3C54.9 61.4 55 61.4 44.1 65.2C41.1 66.2 38.5 67 38.3 67C36.8 67 45.9 56.4 53.1 49.8L61.7 41.8 L61.2 30.5C60.7 18.7 61.5 10 63.1 10C63.6 10 68.5 14.3 73.9 19.5C79.4 24.7 84.5 29 85.2 29C85.9 29 87.5 29.3 88.6 29.6C90.6 30.1 90.8 29.7 91.4 21.8C91.8 17.2 92.4 11.4 92.7 8.8L93.3 4 L97.4 6.3C99.6 7.5 105.2 12.1 109.8 16.5L118.2 24.5 L130.9 24.2C139.9 23.9 145.8 24.3 151.5 25.5C160.2 27.3 175 32.6 175 34C175 34.4 173 35.6 170.5 36.7C164.9 39 164.9 39.1 171.2 42.1C188.1 49.9 205.9 66.9 213.9 82.7C215.1 85.1 215.9 87 215.7 87C215.5 87 212.6 85.9 209.2 84.5C205.8 83.1 202.8 82 202.5 82C202.3 82 203.8 84.8 206 88.2C213.4 99.6 218.7 113.8 220.8 128.3L221.7 134.2 L215.6 128.1C208.5 121.1 207.8 120.8 209.1 125.2C212.1 135.7 209.4 155.4 203.9 163.4L201.5 167 L200.9 159.2C200.6 154.9 199.7 149.7 198.9 147.5L197.6 143.5 L196.9 149C194 170.6 181.5 183.3 144.8 202.1C119.4 215 111 220.3 101.8 228.9L95.1 235.1 L93.6 232.8ZM106.5 214C110.1 211.3 119.2 205.4 126.8 200.9C154.3 184.6 162.1 177.8 168.5 164.7C172.5 156.4 174.5 145.7 173.7 136.2C173.5 132.8 173.4 130 173.7 130C174.9 130 179.2 142.1 180.4 148.8L181.7 156.5 L182.6 152.5C183.1 150.3 183.5 142.4 183.4 135C183.2 99.7 163.4 66.4 133.7 51.4C128.2 48.5 127.5 48.8 126.6 53.4C126.2 55.3 124.3 58.7 122.2 61L118.5 65.2 L118.5 54.4C118.5 43.7 118.4 43.3 114.6 35.8C110.4 27.3 110.3 27.2 108.5 29.7C107.5 31.1 107.8 32.5 110.7 38.1C114.1 44.9 116.2 56.5 114.6 60.6C113.3 63.9 106.7 53.3 104 43.6L102.3 37.7 L81.4 64.9C69.9 79.9 60.4 92.8 60.2 93.5C60 94.3 58.2 95 55.7 95.2L51.5 95.5 L50.9 101C50.1 107.4 48 113.1 41 126.9C35.9 137.2 34.9 142.8 36.9 149.9C37.5 152.2 37.7 152.1 38.8 148.2C41.4 139.6 47.9 134.7 56.2 135.1C60.9 135.4 61.3 135.2 63.3 132L65.5 128.5 L66.3 133.7C67 138 67.8 139.5 71.6 143L76.1 147.1 L78.2 144.5C79.4 143 83.2 139.4 86.7 136.5L93 131.3 L98 132.6C107.9 135.2 117.2 130.7 122.5 121C125.1 116.1 125.5 114.3 126 104L126.5 92.5 L128.8 99C133 110.8 132.5 128 127.8 133.8C127.2 134.5 127 135.3 127.3 135.6C128.4 136.7 133.9 126.9 134.9 121.9C137.1 112 135.6 99.6 130.6 85.1C129.2 81 128.2 77.5 128.5 77.2C129.2 76.5 139.3 87.1 142.8 92.2C151.4 104.7 157.9 122 161.6 142C161.8 143.4 159.2 138.7 155.6 131.5C146 111.9 146.5 111.7 146.4 134.7C146.4 157.7 145.1 164.3 137.6 179.5C133.6 187.4 126.2 198 124 198.8C123.6 199 124.8 195.2 126.7 190.4C130.7 180.6 133.6 167.7 134.5 155.7L135.2 147.5 L131.4 153C129.4 156 124.6 161.5 120.8 165.2C115 170.9 113.2 173.4 110 180.9C104.1 194.6 97 219 99 219C99.5 219 102.9 216.8 106.5 214ZM59.7 121.2C65.7 106.7 75.4 89.9 80.1 85.6C86.6 79.7 87.9 79.7 83.5 85.6C79 91.5 79 93.3 83.5 88.7C87.7 84.4 93.4 82.6 99.9 83.5C107 84.5 107.8 85.3 104.1 88.1C102.4 89.3 101 91.2 101 92.2C101 95 98.3 99.8 96.1 101C95 101.5 91 102 87.2 102C78.5 102 75 104.3 65.5 116.4C58 126.1 57.5 126.5 59.7 121.2ZM92.5 91C92.2 90.5 91.5 90 90.9 90C90.4 90 90 90.5 90 91C90 91.5 90.7 92 91.6 92C92.4 92 92.8 91.5 92.5 91Z"/></symbol>
+      <symbol id="ic-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/><path d="M9 4v8M13 4v8" stroke-width="1.1" opacity=".55"/></g></symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 12.5v-2M10.5 12.5v-4M13.5 12.5v-3"/></g></symbol>
+      <symbol id="ic-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></g></symbol>
+      <symbol id="ic-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></g></symbol>
+      <symbol id="ic-dollar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.5-2.6-2.5-5-2.5-3 0-5 1.5-5 3.8C7 13 17 10.5 17 16c0 2.4-2 4-5 4-2.6 0-4.6-1.1-5.4-2.8"/></g></symbol>
+      <symbol id="ic-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></g></symbol>
+      <symbol id="ic-clipcheck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></g></symbol>
+      <symbol id="ic-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/></g></symbol>
+      <symbol id="ic-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></g></symbol>
+      <symbol id="ic-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></g></symbol>
+      <symbol id="ic-bars" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 21v-7M10 21V9M14 21v-5M18 21V5"/></g></symbol>
+      <symbol id="ic-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><circle cx="11" cy="13" r="1"/><path d="M11 13l9-9M16 4h4v4"/></g></symbol>
+      <symbol id="ic-brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5a3 3 0 0 0-3 3 3 3 0 0 0-2.5 4.6A3.5 3.5 0 0 0 6 17.5a3 3 0 0 0 3.5 3V3.5zM14.5 3.5a3 3 0 0 1 3 3 3 3 0 0 1 2.5 4.6 3.5 3.5 0 0 1-2 6.4 3 3 0 0 1-3.5 3V3.5z"/><path d="M9.5 9H7.5M14.5 9h2M9.5 14H8M14.5 14H16"/></g></symbol>
+      <symbol id="ic-growth" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-3M11 16V9M15 16v-5M7 9l4-3 4 2 3-3"/></g></symbol>
+      <symbol id="ic-pie" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9h9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5z"/></g></symbol>
+      <symbol id="ic-badge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8M12 6.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z"/></g></symbol>
+      <symbol id="ic-laptop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-2-4H4l-2 4z"/></g></symbol>
+      <symbol id="ic-cog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-atom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></g></symbol>
+      <symbol id="ic-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.67 0-1.92 1.3-1.92 2.64V21h-4z"/></symbol>
+      <symbol id="ic-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24s-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></symbol>
+      <symbol id="ic-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></g></symbol>
+    </defs>
+  </svg>
+  <script src="site/js/main.js" defer></script>
 </body>
 </html>

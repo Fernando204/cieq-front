@@ -93,7 +93,7 @@ export function Pro() {
 
   return (
     <Page id="pro" group="Plataforma PRO" title="Comparar estados">
-      <PageHeader img="assets/img/hero/turfe.webp" pro title="Comparar estados"
+      <PageHeader img="/assets/img/hero/turfe.webp" pro title="Comparar estados"
         desc="Série completa de cada indicador, com dois estados lado a lado, ranking nacional e polos municipais."
         actions={<>
           <button className="btn btn--glass btn--sm" type="button" onClick={() => exp("csv")}>Exportar Excel</button>

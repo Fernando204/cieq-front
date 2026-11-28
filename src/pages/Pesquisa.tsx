@@ -15,7 +15,7 @@ export function Pesquisa() {
   const e = ETAPAS[etapa];
   return (
     <Page id="pesquisa" group="Pesquisa e educação" title="CIEQ Pesquisa">
-      <PageHeader img="assets/img/hero/apartacao.webp" title="CIEQ Pesquisa"
+      <PageHeader img="/assets/img/hero/apartacao.webp" title="CIEQ Pesquisa"
         desc="Pesquisa sob medida para associações, empresas e governo, do plano metodológico à reunião executiva com os resultados. Contratação por projeto."
         actions={<a className="btn btn--primary btn--sm" href="#proposta"><span>Solicitar proposta</span></a>} />
       <div className="grid3">
@@ -59,7 +59,7 @@ export function Pesquisa() {
           <p className="note">Público-alvo: associações de raça, federações, indústria, instituições financeiras, governo e organizadores de eventos.</p>
         </div>
         <a className="case lift" href="https://claude.ai/artifact/75bKj6CeWhATekGmR39GWX" target="_blank" rel="noopener">
-          <img src="assets/img/capas/2016.jpg" alt="Capa do estudo do complexo do agronegócio do cavalo, 2016" />
+          <img src="/assets/img/capas/2016.jpg" alt="Capa do estudo do complexo do agronegócio do cavalo, 2016" />
           <div style={{ display: "grid", gap: 10 }}><p className="panel__title">Exemplo de entrega: Portal de Pesquisas CNA</p><p className="body">Os estudos de 2006 e 2016 viraram painéis com filtros e comparação entre edições. Abre em nova aba.</p></div>
         </a>
       </div>
